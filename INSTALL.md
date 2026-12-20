@@ -13,9 +13,9 @@ pustaka --version
 If not, use the first installer that exists on this machine:
 
 ```sh
-uv tool install git+https://github.com/mpwh/pustaka      # if `uv` exists
-pipx install git+https://github.com/mpwh/pustaka         # else if `pipx` exists
-python3 -m pip install --user git+https://github.com/mpwh/pustaka   # else
+uv tool install pustaka                 # if `uv` exists
+pipx install pustaka                    # else if `pipx` exists
+python3 -m pip install --user pustaka   # else
 ```
 
 Pustaka needs Python 3.10 or newer and `git`. Run `pustaka --version` again. If the shell cannot find the command, add the installer's bin folder to `PATH`. That folder is usually `~/.local/bin`. Tell the user what you changed.

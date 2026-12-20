@@ -32,13 +32,13 @@ Agent akan meng-install Pustaka, membuat folder `~/elevance-kb`, membaca dokumen
 Butuh Python 3.10+ dan Git.
 
 ```sh
-uv tool install git+https://github.com/mpwh/pustaka
+uv tool install pustaka
 pustaka new ~/elevance-kb --name "Elevance" --drive "https://drive.google.com/drive/folders/…"
 cd ~/elevance-kb
 claude          # atau: codex
 ```
 
-Kalau belum punya `uv`, pakai `pipx install git+https://github.com/mpwh/pustaka`.
+Kalau belum punya `uv`, pakai `pipx install pustaka`.
 
 Lalu minta:
 
@@ -59,7 +59,7 @@ Kalau ada dokumen yang berubah atau baru ditambahkan di Drive:
 Push folder `~/elevance-kb` ke repo GitHub **private**. Anggota tim cukup:
 
 ```sh
-uv tool install git+https://github.com/mpwh/pustaka
+uv tool install pustaka
 git clone <repo elevance-kb>
 cd elevance-kb && claude
 ```

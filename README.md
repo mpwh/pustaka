@@ -53,7 +53,7 @@ The agent installs the `pustaka` command, asks for a name and your Google Drive 
 Requires Python 3.10+ and Git.
 
 ```sh
-uv tool install git+https://github.com/mpwh/pustaka      # or: pipx install git+https://github.com/mpwh/pustaka
+uv tool install pustaka      # or: pipx install pustaka
 pustaka new ~/team-kb --name "Team handbook" --drive "https://drive.google.com/drive/folders/…"
 cd ~/team-kb && claude                                   # or: codex
 ```

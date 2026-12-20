@@ -3,7 +3,7 @@
 The `pustaka` command manages one knowledge base. Agents call it through the skill. You can run it yourself.
 
 ```sh
-uv tool install git+https://github.com/mpwh/pustaka   # or pipx install …
+uv tool install pustaka   # or: pipx install pustaka
 pustaka COMMAND [-C ROOT] [ARGS]
 ```
 

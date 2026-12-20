@@ -13,7 +13,7 @@ import yaml
 from pustaka import __version__, skill_dir
 from pustaka.core import Wiki, initialize, load, require
 
-INSTALL = "uv tool install git+https://github.com/mpwh/pustaka"
+INSTALL = "uv tool install pustaka"
 SKILL_HOMES = (".claude/skills", ".agents/skills")  # Claude Code, Codex
 
 AGENTS = """# {name} knowledge base
