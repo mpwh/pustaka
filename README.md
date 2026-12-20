@@ -122,6 +122,7 @@ pustaka/
 
 | I want to… | Read |
 | --- | --- |
+| set up a knowledge base from scratch (Bahasa Indonesia) | [Panduan setup](docs/setup-guide.id.md) |
 | understand the concepts and file format | [How it works](docs/how-it-works.md) |
 | see finished knowledge bases | [Examples](examples) |
 | run commands myself | [CLI reference](docs/cli.md) |
