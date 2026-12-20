@@ -1,52 +1,67 @@
 # LLM Wiki
 
-Give different agents the same Markdown memory. A small index points to synthesized pages, each with links to source summaries. The agent can open the original when a question requires exact wording or fresh evidence.
+Build a Markdown knowledge base with Codex or Claude Code. Share it through an optional read-write MCP server. The agent reads originals and writes summaries. The same Python core validates and stores edits from either interface.
 
-The skill, wiki directory and originals live independently. You can keep a wiki in a private repository or in a project subdirectory. Anyone with access to the wiki can read its summaries. Match its audience to the underlying sources.
+## Try it locally
 
-## Install
-
-Copy the self-contained directory into your preferred client from this checkout. These commands skip existing installations. To update, review local changes before replacing the installed copy.
+Use Python 3.10+ and a fresh checkout. These commands create an isolated wiki without modifying the example.
 
 ```sh
-# Codex
-mkdir -p "$HOME/.agents/skills"
-test -e "$HOME/.agents/skills/llm-wiki" || cp -R skills/llm-wiki "$HOME/.agents/skills/"
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r mcp/requirements.txt
+DEMO=$(mktemp -d)
+cp -R examples/hybrid "$DEMO/harbor"
+WIKI=skills/llm-wiki/scripts/wiki.py
+python "$WIKI" index "$DEMO/harbor"
+python "$WIKI" search "$DEMO/harbor" Saturday
+python "$WIKI" read "$DEMO/harbor" visit
+```
 
-# Claude Code
-mkdir -p "$HOME/.claude/skills"
+Try a write and check the resulting Markdown.
+
+```sh
+echo 'The north lot has bicycle parking.' > "$DEMO/harbor/raw/bikes.md"
+echo '{"id":"src-bikes","title":"Bicycle parking","provider":"local","source_id":"bikes.md","locator":"bikes.md","body":"Bikes can park in the north lot."}' | python "$WIKI" ingest "$DEMO/harbor"
+echo '{"id":"cycling","title":"Cycling to Harbor","body":"Use the north lot for bike parking.","sources":["src-bikes"]}' | python "$WIKI" update "$DEMO/harbor"
+python "$WIKI" affected "$DEMO/harbor" src-bikes
+python "$WIKI" check "$DEMO/harbor"
+```
+
+## Install the skill
+
+For a skill-only setup, install just `skills/llm-wiki/scripts/requirements.txt` in the Python environment your agent uses. Copy the skill into one or both client directories. The commands skip existing installations.
+
+```sh
+mkdir -p "$HOME/.agents/skills" "$HOME/.claude/skills"
+test -e "$HOME/.agents/skills/llm-wiki" || cp -R skills/llm-wiki "$HOME/.agents/skills/"
 test -e "$HOME/.claude/skills/llm-wiki" || cp -R skills/llm-wiki "$HOME/.claude/skills/"
 ```
 
-For project-only discovery use the corresponding directory under the project root. See the [Codex](https://developers.openai.com/codex/skills/) and [Claude Code](https://code.claude.com/docs/en/skills) guides. Both clients use the same [skill](skills/llm-wiki/SKILL.md).
+For project-only discovery use the corresponding directories in your project. Start a fresh session with the Python environment active. Invoke [Codex](https://developers.openai.com/codex/skills/) with `$llm-wiki` or [Claude Code](https://code.claude.com/docs/en/skills) with `/llm-wiki`. Both use [the same skill](skills/llm-wiki/SKILL.md).
 
-## Try a local wiki
-
-Start a fresh session in a disposable copy of [examples](examples). Keep harbor and originals side by side. Invoke with `$llm-wiki` in Codex or `/llm-wiki` in Claude Code.
-
-1. Ask “Using harbor, what should a group of seven know about visiting Saturday?” The [visiting guide](examples/harbor/topics/visit.md) has both answers.
-2. Ask “Quote the group policy exactly.” The agent should read only the relevant original for verification.
-3. Edit originals/hours.md and ask “Refresh harbor from the revised hours notice.” Inspect the source card, visiting guide and activity log.
-4. Add a new notice under originals and ask the agent to ingest it. Repeat to check that it reuses the same card.
-
-## Start your own
-
-Ask the agent to initialize a new directory, then register an allowed folder using [the configuration guide](skills/llm-wiki/references/format.md). Keep secrets in the client. A provider alias identifies an existing connection. It cannot grant permissions or install an MCP server.
-
-The optional offline helper needs Python 3.10+ and PyYAML 6. Run from this checkout with an active virtual environment.
+## Start a real wiki
 
 ```sh
-python3 -m pip install -r skills/llm-wiki/scripts/requirements.txt
-python3 skills/llm-wiki/scripts/wiki.py init ../my-wiki --name "My wiki"
-python3 skills/llm-wiki/scripts/wiki.py check examples/harbor
-python3 skills/llm-wiki/scripts/wiki.py affected examples/harbor src-hours
-python3 -m unittest discover -s tests -v
+python skills/llm-wiki/scripts/wiki.py init ../team-wiki --name "Team handbook"
 ```
 
-The helper checks dedicated wiki directories, including all Markdown files below them. It checks metadata, ids, reachability and simple inline relative .md links without spaces. It does not evaluate factual accuracy, check live revisions or parse every Markdown dialect.
+Put Markdown originals in raw/. Add external provider aliases to wiki.yaml as needed. Each wiki has its own directory, index and log. Keep separate audiences in separate roots. Only give wiki readers access to summaries they are authorized to see.
 
-## Scope
+| Example | What to try |
+| --- | --- |
+| [Local](examples/local) | Edit the access notice, then ask the agent to refresh affected pages. |
+| [External](examples/external) | Inspect a Drive source card and its linked topic. |
+| [Hybrid](examples/hybrid) | Ask where a group of seven can find step-free access on Saturday. |
+| [Legacy](examples/harbor) | Check the original flat format without migration. |
 
-Phase 1 provides agent instructions, templates, a [provider contract](skills/llm-wiki/references/providers.md), a fictional filesystem example and offline tools. The agent performs retrieval, synthesis and updates on request. Dedicated Google Drive integration and scheduled synchronization are future work.
+Hosted identifiers in these examples are fictional. For live ingestion configure an authorized connector and use the actual folder id. The server never downloads documents. It accepts summaries from the connecting agent. A connector supplies original content only when the agent needs it.
+
+- [Wiki format and providers](skills/llm-wiki/references/format.md)
+- [Ingestion and JSON examples](skills/llm-wiki/references/ingest.md)
+- [Updates and conflict handling](skills/llm-wiki/references/update.md)
+- [MCP deployment and Drive walkthrough](docs/mcp.md)
+
+Run `python -m unittest discover -s tests -v` after installing the MCP dependencies. Tests launch temporary local MCP servers. No cloud account is required.
 
 Inspired by Andrej Karpathy’s [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f).

@@ -11,3 +11,7 @@
     python3 <skill>/scripts/wiki.py check <wiki>
 
 Use affected before editing to find dependent pages. Fix failures introduced by the change. Report partial ingestion, skipped items and remaining issues. Keep commits and pushes within the requested scope.
+
+## Editing through the shared core
+
+Use [ingest payloads](ingest.md) for both local and remote edits. Read the current page with read or wiki_read and pass the returned etag with a complete replacement title and body, excluding YAML and the top heading. Never use the original's revision as the wiki etag. When a source card changes, current dependent pages are marked stale. The write result lists affected page paths. Read their new etags after ingestion. Use the index to resolve their ids. Recheck each and update its synthesis or flag stale or disputed evidence. A failed etag means read again and merge. Repeating the same successful payload with a fresh etag on the same day makes no duplicate entry.

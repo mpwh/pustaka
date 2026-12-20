@@ -20,7 +20,8 @@ class WikiTest(unittest.TestCase):
     def cli(self, action, *args, error=None):
         result = subprocess.run(
             [sys.executable, self.skill / "scripts/wiki.py", action, self.root, *args],
-            text=True, capture_output=True,
+            text=True,
+            capture_output=True,
         )
         self.assertEqual(result.returncode, int(error is not None), result.stderr)
         if error:
@@ -45,8 +46,18 @@ class WikiTest(unittest.TestCase):
             ("topics/visit.md", "src-hours", "src-none", "unknown source"),
             ("topics/visit.md", "id: visit", "id: src-hours", "duplicate id"),
             ("topics/visit.md", "hours.md", "gone.md", "broken"),
-            ("sources/groups.md", 'source_id: "groups.md"', 'source_id: "hours.md"', "duplicate source"),
-            ("sources/groups.md", "provider: notes", "provider: elsewhere", "unknown provider"),
+            (
+                "sources/groups.md",
+                'source_id: "groups.md"',
+                'source_id: "hours.md"',
+                "duplicate source",
+            ),
+            (
+                "sources/groups.md",
+                "provider: notes",
+                "provider: elsewhere",
+                "unknown provider",
+            ),
             ("index.md", "topics/visit.md", "sources/index.md", "unreachable"),
         ]:
             with self.subTest(error=error):

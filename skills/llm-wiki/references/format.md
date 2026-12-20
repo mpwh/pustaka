@@ -1,6 +1,6 @@
 # Wiki format v1
 
-Create a fresh directory using the helper below (Python 3.10+ and PyYAML 6). Substitute the actual skill and destination paths.
+Create a fresh directory using the helper below (Python 3.10+ and scripts/requirements.txt). Substitute the actual skill and destination paths.
 
     python3 <skill>/scripts/wiki.py init <new-directory> --name "Team handbook"
 
@@ -21,6 +21,8 @@ wiki.yaml contains integer version 1, a nonempty name and a providers mapping. E
 Resolve filesystem roots relative to wiki.yaml. Validate the resolved location against the user's allowed scope, including symlinks. Configuration identifies data, it does not grant access.
 
 ## Pages
+
+New instances use layout: nested. All wiki page paths below are relative to wiki/ next to wiki.yaml. The default local provider points to raw/ alongside wiki/. Original files under raw/ are outside wiki validation. Existing instances without layout use the original flat format with pages beside wiki.yaml. Keep flat originals outside the wiki directory. Use one independent root per audience.
 
 Use UTF-8. Treat index.md and log.md as plain Markdown. Each other Markdown file is a page with YAML frontmatter between two lines of three dashes. Use unique lowercase kebab-case ids. Keep ids stable across renames. Use relative Markdown links and descriptive filenames without spaces.
 

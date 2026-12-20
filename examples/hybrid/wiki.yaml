@@ -1,0 +1,10 @@
+layout: nested
+name: Harbor hybrid
+providers:
+  local:
+    kind: filesystem
+    root: ./raw
+  drive:
+    kind: google-drive
+    root: example-folder-id
+version: 1

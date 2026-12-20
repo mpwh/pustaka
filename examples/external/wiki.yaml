@@ -1,0 +1,7 @@
+layout: nested
+name: Harbor external
+providers:
+  drive:
+    kind: google-drive
+    root: example-folder-id
+version: 1
