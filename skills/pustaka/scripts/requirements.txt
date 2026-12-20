@@ -1,2 +1,0 @@
-PyYAML>=6,<7
-filelock>=3.20,<4

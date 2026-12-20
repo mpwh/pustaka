@@ -7,8 +7,8 @@
 5. Update the smallest relevant index and its parent links. Append a dated log entry identifying changed pages and unresolved issues. Recheck for concurrent edits before saving. On conflict, reconcile against the latest content or report the conflict. Do not overwrite another writer.
 6. Run the helper and review the diff. Without the helper manually verify ids, links, provider scope, dates and provenance.
 
-    python3 <skill>/scripts/wiki.py affected <wiki> <source-page-id>
-    python3 <skill>/scripts/wiki.py check <wiki>
+    pustaka affected -C <wiki> <source-page-id>
+    pustaka check -C <wiki>
 
 Use affected before editing to find dependent pages. Fix failures introduced by the change. Report partial ingestion, skipped items and remaining issues. Keep commits and pushes within the requested scope.
 

@@ -1,10 +1,10 @@
 # Wiki format v1
 
-Create a fresh directory using the helper below (Python 3.10+ and scripts/requirements.txt). Substitute the actual skill and destination paths.
+Create a fresh knowledge base with the `pustaka` command. It also installs this skill, AGENTS.md and CLAUDE.md, and runs git init. Add `--drive <folder URL>` to register a Google Drive folder.
 
-    python3 <skill>/scripts/wiki.py init <new-directory> --name "Team handbook"
+    pustaka new <new-directory> --name "Team handbook"
 
-For manual setup, copy assets/starter into a new directory and set name in wiki.yaml. Preserve existing work. No Git repository is required.
+Without the command, copy assets/starter into a new directory and set name in wiki.yaml. Preserve existing work. No Git repository is required.
 
 ## Configuration
 

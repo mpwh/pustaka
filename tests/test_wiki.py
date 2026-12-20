@@ -6,7 +6,6 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "skills/pustaka"
 
 
 class WikiTest(unittest.TestCase):
@@ -14,12 +13,12 @@ class WikiTest(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name) / "wiki"
-        self.skill = Path(temp.name) / "installed/pustaka"
-        shutil.copytree(SKILL, self.skill)
 
     def cli(self, action, *args, error=None):
         result = subprocess.run(
-            [sys.executable, self.skill / "scripts/wiki.py", action, self.root, *args],
+            [sys.executable, "-m", "pustaka", action]
+            + ([self.root] if action == "new" else ["-C", self.root])
+            + list(args),
             text=True,
             capture_output=True,
         )
@@ -28,11 +27,33 @@ class WikiTest(unittest.TestCase):
             self.assertIn(error, result.stderr)
         return result.stdout.strip()
 
-    def test_init_preserves_existing(self):
-        self.cli("init", "--name", "Tim: Riset")
+    def test_new_preserves_existing(self):
+        self.cli("new", "--name", "Tim: Riset", "--no-git")
         self.cli("check")
-        self.cli("init", "--name", "Overwrite", error="File exists")
+        self.cli("new", "--name", "Overwrite", error="File exists")
         self.assertIn("Tim: Riset", (self.root / "wiki.yaml").read_text())
+
+    def test_new_ready_for_agents(self):
+        url = "https://drive.google.com/drive/folders/1AbCdEfGhIjKlMnOp?usp=sharing"
+        self.cli("new", "--name", "Elevance", "--drive", url, "--no-git")
+        config = (self.root / "wiki.yaml").read_text()
+        self.assertIn('root: "1AbCdEfGhIjKlMnOp"', config)
+        self.assertIn("kind: google-drive", config)
+        for home in (".claude/skills", ".agents/skills"):
+            self.assertTrue((self.root / home / "pustaka/SKILL.md").is_file())
+        self.assertIn(
+            "# Elevance knowledge base", (self.root / "AGENTS.md").read_text()
+        )
+        self.assertEqual((self.root / "CLAUDE.md").read_text(), "@AGENTS.md\n")
+        self.cli("check")
+        (self.root / ".claude/skills/pustaka/SKILL.md").write_text("old")
+        self.cli("update-skill")
+        self.assertIn(
+            "name: pustaka", (self.root / ".claude/skills/pustaka/SKILL.md").read_text()
+        )
+        shutil.rmtree(self.root)
+        self.cli("new", "--drive", "not a folder", error="not a Google Drive folder")
+        self.assertFalse(self.root.exists())
 
     def test_dependencies_offline(self):
         shutil.copytree(ROOT / "tests/fixtures/flat/wiki", self.root)

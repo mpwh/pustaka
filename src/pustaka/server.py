@@ -4,12 +4,9 @@ One wiki per process. Readers can index, search and read; --editor also allows
 ingest and update. HTTP always requires bearer authentication. Run with --help.
 """
 
-import argparse
 import os
 import secrets
-import sys
 import time
-from pathlib import Path
 from urllib.parse import urlsplit
 
 import httpx
@@ -19,8 +16,7 @@ from mcp.server.auth.settings import AuthSettings
 from mcp.server.fastmcp import FastMCP
 from mcp.server.transport_security import TransportSecuritySettings
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills/pustaka/scripts"))
-from wiki_core import Wiki, load, require
+from pustaka.core import Wiki, load, require
 
 
 class Verifier:
@@ -205,26 +201,3 @@ def build(root, editor=False, http=False, port=8000):
         )
 
     return app
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(
-        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
-    )
-    parser.add_argument("root", type=Path, help="knowledge base folder to serve")
-    parser.add_argument(
-        "--editor", action="store_true", help="allow wiki_ingest and wiki_update"
-    )
-    parser.add_argument(
-        "--transport",
-        choices=["stdio", "streamable-http"],
-        default="stdio",
-        help="stdio for local agents (default), streamable-http for remote clients",
-    )
-    parser.add_argument(
-        "--port", type=int, default=8000, help="HTTP port (default 8000)"
-    )
-    args = parser.parse_args()
-    build(args.root, args.editor, args.transport != "stdio", args.port).run(
-        transport=args.transport
-    )

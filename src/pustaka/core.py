@@ -11,6 +11,8 @@ from shutil import copytree
 import yaml
 from filelock import FileLock
 
+from pustaka import skill_dir
+
 
 def require(condition, message):
     if not condition:
@@ -31,7 +33,7 @@ def mapping(text):
 
 def initialize(root, name):
     require(name.strip(), "empty wiki name")
-    starter = Path(__file__).resolve().parents[2] / "assets" / "starter"
+    starter = skill_dir() / "assets" / "starter"
     copytree(starter, root)
     config = root / "wiki.yaml"
     text = config.read_text(encoding="utf-8")

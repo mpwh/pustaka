@@ -9,16 +9,15 @@ import unittest
 from pathlib import Path
 
 import httpx
+from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from mcp.client.streamable_http import streamable_http_client
 
-from mcp import ClientSession, StdioServerParameters
+from pustaka.core import Wiki, initialize, load
 
 BASE = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(BASE / "skills/pustaka/scripts"))
-from wiki_core import Wiki, initialize, load
 
-SERVER = str(BASE / "server/mcp_server.py")
+SERVER = ["-m", "pustaka", "serve"]
 CARD = dict(
     id="src-hours",
     title="Hours",
@@ -74,7 +73,7 @@ class Integration(unittest.IsolatedAsyncioTestCase):
         for editor in [False, True]:
             params = StdioServerParameters(
                 command=sys.executable,
-                args=[SERVER, str(self.root)] + (["--editor"] if editor else []),
+                args=[*SERVER, "-C", str(self.root)] + (["--editor"] if editor else []),
             )
             async with (
                 stdio_client(params) as streams,
@@ -105,7 +104,8 @@ class Integration(unittest.IsolatedAsyncioTestCase):
         process = subprocess.Popen(
             [
                 sys.executable,
-                SERVER,
+                *SERVER,
+                "-C",
                 str(self.root),
                 "--editor",
                 "--transport",
@@ -160,8 +160,7 @@ class Integration(unittest.IsolatedAsyncioTestCase):
         import time
         from unittest.mock import patch
 
-        sys.path.insert(0, str(BASE / "server"))
-        from mcp_server import Verifier
+        from pustaka.server import Verifier
 
         config = {
             "WIKI_INTROSPECTION": "https://id.example/check",

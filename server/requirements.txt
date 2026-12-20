@@ -1,2 +1,0 @@
--r ../skills/pustaka/scripts/requirements.txt
-mcp>=1.30,<2

@@ -34,9 +34,9 @@ Copy the example to a temporary folder before you run commands, so the checked-i
 
 ```sh
 cp -R examples/01-local-notes /tmp/harbor
-python skills/pustaka/scripts/wiki.py search /tmp/harbor "group saturday"
-python skills/pustaka/scripts/wiki.py affected /tmp/harbor src-opening-hours
-python skills/pustaka/scripts/wiki.py check /tmp/harbor
+pustaka search   -C /tmp/harbor "group saturday"
+pustaka affected -C /tmp/harbor src-opening-hours
+pustaka check    -C /tmp/harbor
 ```
 
 Or open the copy in Codex or Claude Code with the skill installed and ask the questions in each example's README.

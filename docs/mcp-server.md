@@ -6,7 +6,7 @@ The skill needs an agent with file access (Codex, Claude Code). The **MCP server
 ChatGPT / Claude web / any MCP client
               │  wiki_index · wiki_search · wiki_read · wiki_ingest · wiki_update
               ▼
-   server/mcp_server.py  ──►  one knowledge base folder (Markdown)
+   pustaka serve  ──►  one knowledge base folder (Markdown)
 ```
 
 The server holds no AI model. The connected agent reads originals with its own connectors and does the thinking. The server validates and saves what it sends.
@@ -23,27 +23,20 @@ The server holds no AI model. The connected agent reads originals with its own c
 
 Fields match the [CLI](cli.md). The server sends usage instructions to the client when it connects, so a remote agent knows the retrieve, ingest and update workflow without installing the skill.
 
-## Install
-
-```sh
-python3 -m venv .venv
-.venv/bin/pip install -r server/requirements.txt
-```
-
 ## Use it locally (stdio)
 
-The agent starts the server as a subprocess. Use absolute paths. Leave out `--editor` for read-only access.
+Install the `pustaka` command ([INSTALL.md](../INSTALL.md)). The agent starts the server as a subprocess. Leave out `--editor` for read-only access.
 
 **Claude Code**
 
 ```sh
-claude mcp add pustaka -- /abs/pustaka/.venv/bin/python /abs/pustaka/server/mcp_server.py /abs/team-wiki --editor
+claude mcp add team-kb -- pustaka serve -C /abs/team-wiki --editor
 ```
 
 **Codex**
 
 ```sh
-codex mcp add pustaka -- /abs/pustaka/.venv/bin/python /abs/pustaka/server/mcp_server.py /abs/team-wiki --editor
+codex mcp add team-kb -- pustaka serve -C /abs/team-wiki --editor
 ```
 
 **Any other client** (JSON config):
@@ -51,22 +44,22 @@ codex mcp add pustaka -- /abs/pustaka/.venv/bin/python /abs/pustaka/server/mcp_s
 ```json
 {
   "mcpServers": {
-    "pustaka": {
-      "command": "/abs/pustaka/.venv/bin/python",
-      "args": ["/abs/pustaka/server/mcp_server.py", "/abs/team-wiki", "--editor"]
+    "team-kb": {
+      "command": "pustaka",
+      "args": ["serve", "-C", "/abs/team-wiki", "--editor"]
     }
   }
 }
 ```
 
-The server creates a `.wiki.lock` file in the wiki folder, so it needs write permission there even in read-only mode.
+If the client cannot find `pustaka`, use its absolute path (`which pustaka`). The server creates a `.wiki.lock` file in the wiki folder, so it needs write permission there even in read-only mode.
 
 ## Test over HTTP on your machine
 
 ```sh
 export WIKI_READER_TOKEN="$(openssl rand -hex 32)"
 export WIKI_EDITOR_TOKEN="$(openssl rand -hex 32)"
-.venv/bin/python server/mcp_server.py ../team-wiki --transport streamable-http --editor
+pustaka serve -C ../team-wiki --transport streamable-http --editor
 ```
 
 Connect to `http://127.0.0.1:8000/mcp` with `Authorization: Bearer <token>`. The reader token can never write, even with `--editor`. This mode has no login flow and is for local testing only. **Never expose it publicly.**
@@ -94,4 +87,4 @@ A hosted chat client needs a public HTTPS URL and OAuth sign-in. This project pr
 
 - One process serves one knowledge base. Separate audiences belong in separate wikis and processes, because any reader can read every page.
 - No automatic Git commits, sync, deletes or background jobs. Commit the wiki folder yourself if you want history.
-- Writes are validated first, then saved file by file with rollback on error. After a crash, run `wiki.py check`.
+- Writes are validated first, then saved file by file with rollback on error. After a crash, run `pustaka check`.

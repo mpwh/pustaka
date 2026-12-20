@@ -1,23 +1,26 @@
 # Command-line reference
 
-`skills/pustaka/scripts/wiki.py` manages one knowledge base. Agents call it through the skill. You can run it yourself.
+The `pustaka` command manages one knowledge base. Agents call it through the skill. You can run it yourself.
 
 ```sh
-python skills/pustaka/scripts/wiki.py COMMAND ROOT [ARGS]
+uv tool install git+https://github.com/mpwh/pustaka   # or pipx install …
+pustaka COMMAND [-C ROOT] [ARGS]
 ```
 
-`ROOT` is the folder that contains `wiki.yaml`. Requires Python 3.10+ with `skills/pustaka/scripts/requirements.txt` installed.
+`ROOT` is the folder that contains `wiki.yaml`. It defaults to the current folder. Run `pustaka COMMAND --help` for details.
 
 | Command | Does | Example |
 | --- | --- | --- |
-| `init` | create a new knowledge base | `wiki.py init ./team-wiki --name "Team handbook"` |
-| `index` | print `index.md` plus a summary of every page (JSON) | `wiki.py index ./team-wiki` |
-| `search` | keyword search over pages (JSON, best match first) | `wiki.py search ./team-wiki "saturday hours"` |
-| `read` | print one page and its `etag` (JSON) | `wiki.py read ./team-wiki planning-a-visit` |
+| `new` | create a knowledge base with skill, `AGENTS.md`, `CLAUDE.md` and `git init` | `pustaka new ./team-wiki --name "Team handbook" --drive <folder URL>` |
+| `index` | print `index.md` plus a summary of every page (JSON) | `pustaka index` |
+| `search` | keyword search over pages (JSON, best match first) | `pustaka search "saturday hours"` |
+| `read` | print one page and its `etag` (JSON) | `pustaka read planning-a-visit` |
 | `ingest` | save a source card from JSON on stdin | see below |
 | `update` | save a topic, entity or decision from JSON on stdin | see below |
-| `affected` | list pages that cite a source card | `wiki.py affected ./team-wiki src-group-visits` |
-| `check` | validate the whole wiki | `wiki.py check ./team-wiki` → `OK: 4 sources` |
+| `affected` | list pages that cite a source card | `pustaka affected src-group-visits` |
+| `check` | validate the whole wiki | `pustaka check` → `OK: 4 sources` |
+| `serve` | run the MCP server ([details](mcp-server.md)) | `pustaka serve --editor` |
+| `update-skill` | refresh the skill copies after upgrading Pustaka | `pustaka update-skill` |
 
 ## `ingest`: save a source card
 
@@ -30,7 +33,7 @@ echo '{
   "locator": "bikes.md",
   "revision": null,
   "body": "## Summary\n\nBikes can park in the north lot."
-}' | python skills/pustaka/scripts/wiki.py ingest ./team-wiki
+}' | pustaka ingest -C ./team-wiki
 ```
 
 | Field | Meaning |
@@ -52,7 +55,7 @@ echo '{
   "title": "Cycling to Harbor",
   "sources": ["src-bikes"],
   "body": "Use the north lot for bicycles."
-}' | python skills/pustaka/scripts/wiki.py update ./team-wiki
+}' | pustaka update -C ./team-wiki
 ```
 
 `kind` is `topic` (default), `entity` or `decision`. `sources` must list existing source card ids. A link to each source is appended if the body doesn't already have one.
@@ -64,3 +67,10 @@ echo '{
 - Refuses to overwrite a page without its current `etag` (`revision conflict: read page and merge`).
 - On `ingest` of an existing card: marks every page that cites it `stale` and returns them in `affected`.
 - Returns `{"id", "etag", "affected", "changed"}`. A repeated identical write returns `changed: false`.
+
+## Upgrading
+
+```sh
+uv tool upgrade pustaka          # or: pipx upgrade pustaka
+pustaka update-skill -C ./team-wiki
+```

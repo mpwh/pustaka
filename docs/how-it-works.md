@@ -102,7 +102,7 @@ The complete rules are in [the format reference](../skills/pustaka/references/fo
 
 ## What keeps it honest
 
-- **Validation.** `wiki.py check` rejects broken links, duplicate ids, unknown providers, pages that cite missing sources, and pages that `index.md` cannot reach.
+- **Validation.** `pustaka check` rejects broken links, duplicate ids, unknown providers, pages that cite missing sources, and pages that `index.md` cannot reach.
 - **Staleness.** Re-ingesting a changed source marks every page that cites it `stale` in the same write.
 - **No lost edits.** Each read returns an `etag`. A write must send the current etag, so two agents can't overwrite each other.
 - **Originals are read-only.** Neither the CLI nor the server writes to `raw/` or to any connector.

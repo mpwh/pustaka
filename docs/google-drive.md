@@ -5,10 +5,10 @@ Originals stay in Google Drive. The wiki stores summaries and links. This works 
 ## 1. Create the wiki and point it at a folder
 
 ```sh
-python skills/pustaka/scripts/wiki.py init ./team-wiki --name "Team handbook"
+pustaka new ./team-wiki --name "Team handbook" --drive "https://drive.google.com/drive/folders/YOUR_FOLDER_ID"
 ```
 
-In `team-wiki/wiki.yaml`, add the Drive folder. The id is the last part of `drive.google.com/drive/folders/<id>`:
+This writes the folder into `wiki.yaml`:
 
 ```yaml
 providers:
@@ -20,12 +20,14 @@ providers:
     root: "YOUR_FOLDER_ID"
 ```
 
+To add Drive to an existing knowledge base, add the `drive` entry by hand.
+
 ## 2. Connect Google Drive to your agent
 
 Pustaka never talks to Google itself. Use the Drive connector your agent already has:
 
 - **ChatGPT / Claude web**: enable the Google Drive connector, and connect the [Pustaka MCP server](mcp-server.md) as a custom connector.
-- **Codex / Claude Code**: add a Google Drive MCP server or connector, and install the [skill](../README.md#use-it-from-codex-or-claude-code).
+- **Codex / Claude Code**: add a Google Drive MCP server or connector, and open the knowledge base folder, which already contains the skill.
 
 ## 3. Ingest
 
