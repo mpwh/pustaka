@@ -15,7 +15,7 @@ from mcp.client.streamable_http import streamable_http_client
 from mcp import ClientSession, StdioServerParameters
 
 BASE = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(BASE / "skills/llm-wiki/scripts"))
+sys.path.insert(0, str(BASE / "skills/pustaka/scripts"))
 from wiki_core import Wiki, initialize, load
 
 SERVER = str(BASE / "server/mcp_server.py")

@@ -1,4 +1,4 @@
-# How LLM Wiki works
+# How Pustaka works
 
 ## The idea in one paragraph
 
@@ -26,7 +26,7 @@ Your documents stay where they are: a folder of notes, Google Drive, another rep
 | **Ingest** | a new document arrives | Read the original, write its source card, create or extend the knowledge pages it affects. |
 | **Update** | a document changed | Refresh its source card. Pages that cite it are marked `stale` automatically until the agent rewrites them. |
 
-The skill describes each job step by step: [retrieve](../skills/llm-wiki/references/retrieve.md), [ingest](../skills/llm-wiki/references/ingest.md), [update](../skills/llm-wiki/references/update.md).
+The skill describes each job step by step: [retrieve](../skills/pustaka/references/retrieve.md), [ingest](../skills/pustaka/references/ingest.md), [update](../skills/pustaka/references/update.md).
 
 ## Anatomy of a knowledge base
 
@@ -98,7 +98,7 @@ status: current            # current | stale | disputed
 …every claim links to the source card it came from…
 ```
 
-The complete rules are in [the format reference](../skills/llm-wiki/references/format.md).
+The complete rules are in [the format reference](../skills/pustaka/references/format.md).
 
 ## What keeps it honest
 

@@ -1,2 +1,2 @@
--r ../skills/llm-wiki/scripts/requirements.txt
+-r ../skills/pustaka/scripts/requirements.txt
 mcp>=1.30,<2

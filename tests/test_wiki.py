@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "skills/llm-wiki"
+SKILL = ROOT / "skills/pustaka"
 
 
 class WikiTest(unittest.TestCase):
@@ -14,7 +14,7 @@ class WikiTest(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name) / "wiki"
-        self.skill = Path(temp.name) / "installed/llm-wiki"
+        self.skill = Path(temp.name) / "installed/pustaka"
         shutil.copytree(SKILL, self.skill)
 
     def cli(self, action, *args, error=None):

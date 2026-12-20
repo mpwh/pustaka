@@ -1,12 +1,12 @@
 # Command-line reference
 
-`skills/llm-wiki/scripts/wiki.py` manages one knowledge base. Agents call it through the skill. You can run it yourself.
+`skills/pustaka/scripts/wiki.py` manages one knowledge base. Agents call it through the skill. You can run it yourself.
 
 ```sh
-python skills/llm-wiki/scripts/wiki.py COMMAND ROOT [ARGS]
+python skills/pustaka/scripts/wiki.py COMMAND ROOT [ARGS]
 ```
 
-`ROOT` is the folder that contains `wiki.yaml`. Requires Python 3.10+ with `skills/llm-wiki/scripts/requirements.txt` installed.
+`ROOT` is the folder that contains `wiki.yaml`. Requires Python 3.10+ with `skills/pustaka/scripts/requirements.txt` installed.
 
 | Command | Does | Example |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ echo '{
   "locator": "bikes.md",
   "revision": null,
   "body": "## Summary\n\nBikes can park in the north lot."
-}' | python skills/llm-wiki/scripts/wiki.py ingest ./team-wiki
+}' | python skills/pustaka/scripts/wiki.py ingest ./team-wiki
 ```
 
 | Field | Meaning |
@@ -52,7 +52,7 @@ echo '{
   "title": "Cycling to Harbor",
   "sources": ["src-bikes"],
   "body": "Use the north lot for bicycles."
-}' | python skills/llm-wiki/scripts/wiki.py update ./team-wiki
+}' | python skills/pustaka/scripts/wiki.py update ./team-wiki
 ```
 
 `kind` is `topic` (default), `entity` or `decision`. `sources` must list existing source card ids. A link to each source is appended if the body doesn't already have one.

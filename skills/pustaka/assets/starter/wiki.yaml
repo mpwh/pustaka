@@ -1,4 +1,4 @@
-# LLM Wiki configuration. One file per knowledge base.
+# Pustaka configuration. One file per knowledge base.
 version: 1
 name: My wiki
 layout: nested  # generated pages live in wiki/, originals stay outside it

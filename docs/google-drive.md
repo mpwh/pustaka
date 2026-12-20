@@ -5,7 +5,7 @@ Originals stay in Google Drive. The wiki stores summaries and links. This works 
 ## 1. Create the wiki and point it at a folder
 
 ```sh
-python skills/llm-wiki/scripts/wiki.py init ./team-wiki --name "Team handbook"
+python skills/pustaka/scripts/wiki.py init ./team-wiki --name "Team handbook"
 ```
 
 In `team-wiki/wiki.yaml`, add the Drive folder. The id is the last part of `drive.google.com/drive/folders/<id>`:
@@ -22,9 +22,9 @@ providers:
 
 ## 2. Connect Google Drive to your agent
 
-LLM Wiki never talks to Google itself. Use the Drive connector your agent already has:
+Pustaka never talks to Google itself. Use the Drive connector your agent already has:
 
-- **ChatGPT / Claude web**: enable the Google Drive connector, and connect the [LLM Wiki MCP server](mcp-server.md) as a custom connector.
+- **ChatGPT / Claude web**: enable the Google Drive connector, and connect the [Pustaka MCP server](mcp-server.md) as a custom connector.
 - **Codex / Claude Code**: add a Google Drive MCP server or connector, and install the [skill](../README.md#use-it-from-codex-or-claude-code).
 
 ## 3. Ingest

@@ -37,13 +37,13 @@ The agent starts the server as a subprocess. Use absolute paths. Leave out `--ed
 **Claude Code**
 
 ```sh
-claude mcp add llm-wiki -- /abs/llm-wiki/.venv/bin/python /abs/llm-wiki/server/mcp_server.py /abs/team-wiki --editor
+claude mcp add pustaka -- /abs/pustaka/.venv/bin/python /abs/pustaka/server/mcp_server.py /abs/team-wiki --editor
 ```
 
 **Codex**
 
 ```sh
-codex mcp add llm-wiki -- /abs/llm-wiki/.venv/bin/python /abs/llm-wiki/server/mcp_server.py /abs/team-wiki --editor
+codex mcp add pustaka -- /abs/pustaka/.venv/bin/python /abs/pustaka/server/mcp_server.py /abs/team-wiki --editor
 ```
 
 **Any other client** (JSON config):
@@ -51,9 +51,9 @@ codex mcp add llm-wiki -- /abs/llm-wiki/.venv/bin/python /abs/llm-wiki/server/mc
 ```json
 {
   "mcpServers": {
-    "llm-wiki": {
-      "command": "/abs/llm-wiki/.venv/bin/python",
-      "args": ["/abs/llm-wiki/server/mcp_server.py", "/abs/team-wiki", "--editor"]
+    "pustaka": {
+      "command": "/abs/pustaka/.venv/bin/python",
+      "args": ["/abs/pustaka/server/mcp_server.py", "/abs/team-wiki", "--editor"]
     }
   }
 }

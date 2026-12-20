@@ -1,9 +1,9 @@
 ---
-name: llm-wiki
+name: pustaka
 description: Initialize a Markdown knowledge base, ingest external documents into linked summaries, answer questions from an existing wiki, or refresh knowledge after a source changes. Use when a task concerns a configured wiki or the user asks to build one.
 ---
 
-# LLM Wiki
+# Pustaka
 
 Select one wiki root from the user's path or a matching wiki.yaml in the working directory or its wiki/ child. If multiple roots could apply, resolve the ambiguity before reading private content. Keep each wiki's access and data separate. Paths below are relative to this skill unless described as wiki paths.
 

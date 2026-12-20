@@ -1,4 +1,4 @@
-"""Command-line interface for one LLM Wiki knowledge base. Run with --help."""
+"""Command-line interface for one Pustaka knowledge base. Run with --help."""
 
 import argparse
 import json
@@ -22,7 +22,7 @@ COMMANDS = {
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Manage one LLM Wiki knowledge base.",
+        description="Manage one Pustaka knowledge base.",
         epilog="Example: wiki.py search ./my-wiki 'saturday hours'",
     )
     commands = parser.add_subparsers(dest="action", required=True, metavar="COMMAND")

@@ -1,4 +1,6 @@
-# LLM Wiki
+# Pustaka
+
+*Pustaka* (Indonesian): a library, a collection of references.
 
 **A Markdown knowledge base that AI agents build, keep up to date, and read, while your original documents stay where they are.**
 
@@ -10,7 +12,7 @@ Point it at your notes, a Google Drive folder, or both. An agent reads each docu
 
 ## Why
 
-| Without it | With LLM Wiki |
+| Without it | With Pustaka |
 | --- | --- |
 | The agent re-reads dozens of documents for every question. | It reads one index and a page or two. |
 | Every tool keeps its own memory: Codex, Claude, ChatGPT… | One shared knowledge base, plain Markdown in a folder or Git repo. |
@@ -41,14 +43,14 @@ The agent you already use does the reading and writing. This project supplies th
 Requires Python 3.10+. No accounts needed.
 
 ```sh
-git clone https://github.com/mpwh/llm-wiki.git && cd llm-wiki
+git clone https://github.com/mpwh/pustaka.git && cd pustaka
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r server/requirements.txt          # CLI + MCP server dependencies
 
 cp -R examples/01-local-notes /tmp/harbor       # work on a copy of an example
-python skills/llm-wiki/scripts/wiki.py check  /tmp/harbor                     # OK: 4 sources
-python skills/llm-wiki/scripts/wiki.py search /tmp/harbor "group saturday"    # best matches first
-python skills/llm-wiki/scripts/wiki.py affected /tmp/harbor src-group-visits  # topics/planning-a-visit.md
+python skills/pustaka/scripts/wiki.py check  /tmp/harbor                     # OK: 4 sources
+python skills/pustaka/scripts/wiki.py search /tmp/harbor "group saturday"    # best matches first
+python skills/pustaka/scripts/wiki.py affected /tmp/harbor src-group-visits  # topics/planning-a-visit.md
 ```
 
 Then open [`examples/01-local-notes/wiki/index.md`](examples/01-local-notes/wiki/index.md) and follow the links, the way an agent would.
@@ -58,13 +60,13 @@ Then open [`examples/01-local-notes/wiki/index.md`](examples/01-local-notes/wiki
 The **skill** teaches the agent the three jobs and gives it the `wiki.py` tool.
 
 ```sh
-pip install -r skills/llm-wiki/scripts/requirements.txt   # in the Python your agent runs
+pip install -r skills/pustaka/scripts/requirements.txt   # in the Python your agent runs
 
-cp -R skills/llm-wiki ~/.claude/skills/                   # Claude Code
-cp -R skills/llm-wiki ~/.agents/skills/                   # Codex
+cp -R skills/pustaka ~/.claude/skills/                   # Claude Code
+cp -R skills/pustaka ~/.agents/skills/                   # Codex
 ```
 
-To install it for one project only, copy it to `.claude/skills/` or `.agents/skills/` inside that project. Start a new session, then invoke it with `/llm-wiki` in Claude Code or `$llm-wiki` in Codex, or just ask:
+To install it for one project only, copy it to `.claude/skills/` or `.agents/skills/` inside that project. Start a new session, then invoke it with `/pustaka` in Claude Code or `$pustaka` in Codex, or just ask:
 
 > Create a knowledge base in ./team-wiki and ingest the Markdown files in ./team-wiki/raw.
 >
@@ -77,7 +79,7 @@ To install it for one project only, copy it to `.claude/skills/` or `.agents/ski
 The **MCP server** serves one knowledge base through five tools: `wiki_index`, `wiki_search`, `wiki_read`, `wiki_ingest`, and `wiki_update`. Agents without file access can then read the wiki and write to it as well. It works with any MCP client. Add it to Claude Code, for example:
 
 ```sh
-claude mcp add llm-wiki -- "$PWD/.venv/bin/python" "$PWD/server/mcp_server.py" /abs/path/to/team-wiki --editor
+claude mcp add pustaka -- "$PWD/.venv/bin/python" "$PWD/server/mcp_server.py" /abs/path/to/team-wiki --editor
 ```
 
 Combine it with your agent's Google Drive connector, and you can say *"read this Google Doc and add it to our wiki"* from a chat window. Local setup, HTTP, and OAuth deployment: [docs/mcp-server.md](docs/mcp-server.md).
@@ -85,7 +87,7 @@ Combine it with your agent's Google Drive connector, and you can say *"read this
 ## Start your own knowledge base
 
 ```sh
-python skills/llm-wiki/scripts/wiki.py init ./team-wiki --name "Team handbook"
+python skills/pustaka/scripts/wiki.py init ./team-wiki --name "Team handbook"
 ```
 
 ```text
@@ -102,8 +104,8 @@ Keep a local `raw/` folder, add a Google Drive folder in `wiki.yaml`, or use bot
 ## What's in this repo
 
 ```text
-llm-wiki/
-├── skills/llm-wiki/     The Agent Skill. Copy this folder into your agent.
+pustaka/
+├── skills/pustaka/     The Agent Skill. Copy this folder into your agent.
 │   ├── SKILL.md         entry point the agent reads first
 │   ├── references/      step-by-step guides: retrieve, ingest, update, format, providers
 │   ├── assets/          page templates + the starter knowledge base used by `init`
@@ -114,7 +116,7 @@ llm-wiki/
 └── tests/               CLI, core and MCP integration tests
 ```
 
-`skills/llm-wiki/` follows the standard Agent Skills layout, and both Codex and Claude Code load it as-is. The Python core lives inside the skill so a copied skill works on its own. The server imports the same code, so both paths follow the same rules.
+`skills/pustaka/` follows the standard Agent Skills layout, and both Codex and Claude Code load it as-is. The Python core lives inside the skill so a copied skill works on its own. The server imports the same code, so both paths follow the same rules.
 
 ## Documentation
 
@@ -125,7 +127,7 @@ llm-wiki/
 | run commands myself | [CLI reference](docs/cli.md) |
 | connect ChatGPT, Claude, or another MCP client | [MCP server](docs/mcp-server.md) |
 | build a wiki from Google Drive | [Google Drive walkthrough](docs/google-drive.md) |
-| see exactly what the agent is told | [SKILL.md](skills/llm-wiki/SKILL.md) and [references](skills/llm-wiki/references) |
+| see exactly what the agent is told | [SKILL.md](skills/pustaka/SKILL.md) and [references](skills/pustaka/references) |
 
 ## Status
 
@@ -150,6 +152,6 @@ The tests use temporary folders and local MCP servers. No cloud accounts.
 
 ## Credits
 
-Built on Andrej Karpathy's [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) idea: let the LLM maintain a persistent, interlinked Markdown wiki instead of re-reading raw documents every time.
+Pustaka builds on Andrej Karpathy's [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) idea: let the LLM maintain a persistent, interlinked Markdown wiki instead of re-reading raw documents every time.
 
 License: not chosen yet. The repository is private.
