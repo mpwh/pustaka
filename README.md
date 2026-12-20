@@ -1,67 +1,155 @@
 # LLM Wiki
 
-Build a Markdown knowledge base with Codex or Claude Code. Share it through an optional read-write MCP server. The agent reads originals and writes summaries. The same Python core validates and stores edits from either interface.
+**A Markdown knowledge base that AI agents build, keep up to date, and read, while your original documents stay where they are.**
 
-## Try it locally
+Point it at your notes, a Google Drive folder, or both. An agent reads each document once and writes a short summary with a link back to the original. It then combines those summaries into pages that answer real questions. From then on, Codex, Claude Code, ChatGPT, Claude, or any MCP client reads the small wiki first and opens an original only when it needs to.
 
-Use Python 3.10+ and a fresh checkout. These commands create an isolated wiki without modifying the example.
+[How it works](docs/how-it-works.md) · [Examples](examples) · [CLI](docs/cli.md) · [MCP server](docs/mcp-server.md) · [Google Drive walkthrough](docs/google-drive.md)
 
-```sh
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install -r mcp/requirements.txt
-DEMO=$(mktemp -d)
-cp -R examples/hybrid "$DEMO/harbor"
-WIKI=skills/llm-wiki/scripts/wiki.py
-python "$WIKI" index "$DEMO/harbor"
-python "$WIKI" search "$DEMO/harbor" Saturday
-python "$WIKI" read "$DEMO/harbor" visit
-```
+---
 
-Try a write and check the resulting Markdown.
+## Why
 
-```sh
-echo 'The north lot has bicycle parking.' > "$DEMO/harbor/raw/bikes.md"
-echo '{"id":"src-bikes","title":"Bicycle parking","provider":"local","source_id":"bikes.md","locator":"bikes.md","body":"Bikes can park in the north lot."}' | python "$WIKI" ingest "$DEMO/harbor"
-echo '{"id":"cycling","title":"Cycling to Harbor","body":"Use the north lot for bike parking.","sources":["src-bikes"]}' | python "$WIKI" update "$DEMO/harbor"
-python "$WIKI" affected "$DEMO/harbor" src-bikes
-python "$WIKI" check "$DEMO/harbor"
-```
-
-## Install the skill
-
-For a skill-only setup, install just `skills/llm-wiki/scripts/requirements.txt` in the Python environment your agent uses. Copy the skill into one or both client directories. The commands skip existing installations.
-
-```sh
-mkdir -p "$HOME/.agents/skills" "$HOME/.claude/skills"
-test -e "$HOME/.agents/skills/llm-wiki" || cp -R skills/llm-wiki "$HOME/.agents/skills/"
-test -e "$HOME/.claude/skills/llm-wiki" || cp -R skills/llm-wiki "$HOME/.claude/skills/"
-```
-
-For project-only discovery use the corresponding directories in your project. Start a fresh session with the Python environment active. Invoke [Codex](https://developers.openai.com/codex/skills/) with `$llm-wiki` or [Claude Code](https://code.claude.com/docs/en/skills) with `/llm-wiki`. Both use [the same skill](skills/llm-wiki/SKILL.md).
-
-## Start a real wiki
-
-```sh
-python skills/llm-wiki/scripts/wiki.py init ../team-wiki --name "Team handbook"
-```
-
-Put Markdown originals in raw/. Add external provider aliases to wiki.yaml as needed. Each wiki has its own directory, index and log. Keep separate audiences in separate roots. Only give wiki readers access to summaries they are authorized to see.
-
-| Example | What to try |
+| Without it | With LLM Wiki |
 | --- | --- |
-| [Local](examples/local) | Edit the access notice, then ask the agent to refresh affected pages. |
-| [External](examples/external) | Inspect a Drive source card and its linked topic. |
-| [Hybrid](examples/hybrid) | Ask where a group of seven can find step-free access on Saturday. |
-| [Legacy](examples/harbor) | Check the original flat format without migration. |
+| The agent re-reads dozens of documents for every question. | It reads one index and a page or two. |
+| Every tool keeps its own memory: Codex, Claude, ChatGPT… | One shared knowledge base, plain Markdown in a folder or Git repo. |
+| Moving everything into a new app or a vector database. | Originals stay in Drive or wherever they are. The wiki only points to them. |
+| Answers quietly go out of date when a document changes. | Pages that depend on a changed document are flagged `stale` until updated. |
+| Knowledge for different teams gets mixed together. | One folder per knowledge base. Install the skill once and use it everywhere. |
 
-Hosted identifiers in these examples are fictional. For live ingestion configure an authorized connector and use the actual folder id. The server never downloads documents. It accepts summaries from the connecting agent. A connector supplies original content only when the agent needs it.
+## How it works
 
-- [Wiki format and providers](skills/llm-wiki/references/format.md)
-- [Ingestion and JSON examples](skills/llm-wiki/references/ingest.md)
-- [Updates and conflict handling](skills/llm-wiki/references/update.md)
-- [MCP deployment and Drive walkthrough](docs/mcp.md)
+```text
+  ORIGINALS (never modified)          THE WIKI (Markdown, written by agents)
+  raw/*.md, Google Drive, …    ──►    sources/    one summary card per original
+                                      topics/     answers that combine sources
+                                      decisions/  what was decided and why
+                                      index.md    ◄── every agent starts here
+```
 
-Run `python -m unittest discover -s tests -v` after installing the MCP dependencies. Tests launch temporary local MCP servers. No cloud account is required.
+An agent does three jobs:
 
-Inspired by Andrej Karpathy’s [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f).
+1. **Retrieve.** Read `index.md`, then only the relevant pages. Open the original only for exact wording or fresh data.
+2. **Ingest.** Read a new document, write its source card, then create or extend the pages it informs.
+3. **Update.** When a document changes, refresh its card. Dependent pages are marked `stale` until the agent rewrites them.
+
+The agent you already use does the reading and writing. This project supplies the conventions and the tooling that keeps them honest: validation, links, staleness tracking, and conflict-safe writes. No database, embeddings, or extra API key. [More detail →](docs/how-it-works.md)
+
+## Quick start
+
+Requires Python 3.10+. No accounts needed.
+
+```sh
+git clone https://github.com/mpwh/llm-wiki.git && cd llm-wiki
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r server/requirements.txt          # CLI + MCP server dependencies
+
+cp -R examples/01-local-notes /tmp/harbor       # work on a copy of an example
+python skills/llm-wiki/scripts/wiki.py check  /tmp/harbor                     # OK: 4 sources
+python skills/llm-wiki/scripts/wiki.py search /tmp/harbor "group saturday"    # best matches first
+python skills/llm-wiki/scripts/wiki.py affected /tmp/harbor src-group-visits  # topics/planning-a-visit.md
+```
+
+Then open [`examples/01-local-notes/wiki/index.md`](examples/01-local-notes/wiki/index.md) and follow the links, the way an agent would.
+
+## Use it from Codex or Claude Code
+
+The **skill** teaches the agent the three jobs and gives it the `wiki.py` tool.
+
+```sh
+pip install -r skills/llm-wiki/scripts/requirements.txt   # in the Python your agent runs
+
+cp -R skills/llm-wiki ~/.claude/skills/                   # Claude Code
+cp -R skills/llm-wiki ~/.agents/skills/                   # Codex
+```
+
+To install it for one project only, copy it to `.claude/skills/` or `.agents/skills/` inside that project. Start a new session, then invoke it with `/llm-wiki` in Claude Code or `$llm-wiki` in Codex, or just ask:
+
+> Create a knowledge base in ./team-wiki and ingest the Markdown files in ./team-wiki/raw.
+>
+> Using the team wiki, what did we decide about Saturday hours? Cite the pages.
+>
+> raw/group-visits.md changed. Update the wiki.
+
+## Use it from ChatGPT, Claude, or any MCP client
+
+The **MCP server** serves one knowledge base through five tools: `wiki_index`, `wiki_search`, `wiki_read`, `wiki_ingest`, and `wiki_update`. Agents without file access can then read the wiki and write to it as well. It works with any MCP client. Add it to Claude Code, for example:
+
+```sh
+claude mcp add llm-wiki -- "$PWD/.venv/bin/python" "$PWD/server/mcp_server.py" /abs/path/to/team-wiki --editor
+```
+
+Combine it with your agent's Google Drive connector, and you can say *"read this Google Doc and add it to our wiki"* from a chat window. Local setup, HTTP, and OAuth deployment: [docs/mcp-server.md](docs/mcp-server.md).
+
+## Start your own knowledge base
+
+```sh
+python skills/llm-wiki/scripts/wiki.py init ./team-wiki --name "Team handbook"
+```
+
+```text
+team-wiki/
+├── wiki.yaml        # name + where originals live (edit this)
+├── raw/             # drop local Markdown originals here
+└── wiki/
+    ├── index.md     # filled in by the agent
+    └── log.md
+```
+
+Keep a local `raw/` folder, add a Google Drive folder in `wiki.yaml`, or use both ([Drive walkthrough](docs/google-drive.md)). Keep the knowledge base in its own folder or Git repo, separate from this project. Use one knowledge base per audience, because anyone who can read it can read every page.
+
+## What's in this repo
+
+```text
+llm-wiki/
+├── skills/llm-wiki/     The Agent Skill. Copy this folder into your agent.
+│   ├── SKILL.md         entry point the agent reads first
+│   ├── references/      step-by-step guides: retrieve, ingest, update, format, providers
+│   ├── assets/          page templates + the starter knowledge base used by `init`
+│   └── scripts/         wiki.py (CLI) and wiki_core (the shared Python library)
+├── server/              MCP server, built on the same wiki_core
+├── examples/            three sample knowledge bases (local, Google Drive, mixed)
+├── docs/                guides for people
+└── tests/               CLI, core and MCP integration tests
+```
+
+`skills/llm-wiki/` follows the standard Agent Skills layout, and both Codex and Claude Code load it as-is. The Python core lives inside the skill so a copied skill works on its own. The server imports the same code, so both paths follow the same rules.
+
+## Documentation
+
+| I want to… | Read |
+| --- | --- |
+| understand the concepts and file format | [How it works](docs/how-it-works.md) |
+| see finished knowledge bases | [Examples](examples) |
+| run commands myself | [CLI reference](docs/cli.md) |
+| connect ChatGPT, Claude, or another MCP client | [MCP server](docs/mcp-server.md) |
+| build a wiki from Google Drive | [Google Drive walkthrough](docs/google-drive.md) |
+| see exactly what the agent is told | [SKILL.md](skills/llm-wiki/SKILL.md) and [references](skills/llm-wiki/references) |
+
+## Status
+
+Early, but working end to end:
+
+- ✅ Skill for Codex and Claude Code, CLI, and file format with validation
+- ✅ Local Markdown originals, Google Drive originals (tested live through a Drive connector), and both in one wiki
+- ✅ MCP server over stdio and HTTP, with reader/editor permissions and OAuth token checks
+- ✅ Staleness tracking and conflict-safe concurrent writes
+- ⏳ Not yet tested: a public HTTPS deployment connected to ChatGPT or Claude on the web
+
+Not planned for now: vector search, background sync, a web UI, or a hosted service.
+
+## Development
+
+```sh
+pip install -r server/requirements.txt
+python -m unittest discover -s tests -v
+```
+
+The tests use temporary folders and local MCP servers. No cloud accounts.
+
+## Credits
+
+Built on Andrej Karpathy's [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) idea: let the LLM maintain a persistent, interlinked Markdown wiki instead of re-reading raw documents every time.
+
+License: not chosen yet. The repository is private.

@@ -35,13 +35,13 @@ class WikiTest(unittest.TestCase):
         self.assertIn("Tim: Riset", (self.root / "wiki.yaml").read_text())
 
     def test_dependencies_offline(self):
-        shutil.copytree(ROOT / "examples/harbor", self.root)
+        shutil.copytree(ROOT / "tests/fixtures/flat/wiki", self.root)
         for key in ["src-hours", "src-groups"]:
             self.assertEqual(self.cli("affected", key), "topics/visit.md")
         self.cli("affected", "unknown", error="unknown source")
 
     def test_corruption(self):
-        shutil.copytree(ROOT / "examples/harbor", self.root)
+        shutil.copytree(ROOT / "tests/fixtures/flat/wiki", self.root)
         for name, old, new, error in [
             ("topics/visit.md", "src-hours", "src-none", "unknown source"),
             ("topics/visit.md", "id: visit", "id: src-hours", "duplicate id"),
@@ -68,7 +68,7 @@ class WikiTest(unittest.TestCase):
                 path.write_text(original)
 
     def test_external_link(self):
-        shutil.copytree(ROOT / "examples/harbor", self.root)
+        shutil.copytree(ROOT / "tests/fixtures/flat/wiki", self.root)
         (self.root.parent / "outside.md").touch()
         (self.root / "index.md").write_text("[external](../outside.md)")
         self.cli("check", error="external wiki link")

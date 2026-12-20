@@ -1,4 +1,4 @@
-"""Manage one Markdown wiki. Write commands accept a JSON object on stdin."""
+"""Command-line interface for one LLM Wiki knowledge base. Run with --help."""
 
 import argparse
 import json
@@ -8,28 +8,35 @@ from pathlib import Path
 import yaml
 from wiki_core import Wiki, initialize, load, require
 
+COMMANDS = {
+    "init": "create a new knowledge base (wiki.yaml, raw/, wiki/)",
+    "index": "print the index and a one-line summary of every page (JSON)",
+    "search": "find pages that mention the given words (JSON)",
+    "read": "print one page and its etag (JSON)",
+    "ingest": "save a source card; reads a JSON object from stdin",
+    "update": "save a topic, entity or decision page; reads JSON from stdin",
+    "affected": "list pages that cite the given source card",
+    "check": "validate links, ids, metadata and sources",
+}
+
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    commands = parser.add_subparsers(dest="action", required=True)
-    for action in (
-        "init",
-        "check",
-        "affected",
-        "index",
-        "search",
-        "read",
-        "ingest",
-        "update",
-    ):
-        command = commands.add_parser(action)
-        command.add_argument("root", type=Path)
+    parser = argparse.ArgumentParser(
+        description="Manage one LLM Wiki knowledge base.",
+        epilog="Example: wiki.py search ./my-wiki 'saturday hours'",
+    )
+    commands = parser.add_subparsers(dest="action", required=True, metavar="COMMAND")
+    for action, help in COMMANDS.items():
+        command = commands.add_parser(action, help=help, description=help)
+        command.add_argument("root", type=Path, help="knowledge base folder")
         if action == "init":
-            command.add_argument("--name", required=True)
+            command.add_argument("--name", required=True, help="display name")
         if action == "affected":
-            command.add_argument("source")
-        if action in ("read", "search"):
-            command.add_argument("value")
+            command.add_argument("source", help="source card id, e.g. src-hours")
+        if action == "read":
+            command.add_argument("value", metavar="id", help="page id")
+        if action == "search":
+            command.add_argument("value", metavar="query", help="words to find")
     args = parser.parse_args()
     try:
         if args.action == "init":

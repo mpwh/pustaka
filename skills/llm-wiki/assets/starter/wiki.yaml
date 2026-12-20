@@ -1,7 +1,14 @@
+# LLM Wiki configuration. One file per knowledge base.
 version: 1
 name: My wiki
-layout: nested
+layout: nested  # generated pages live in wiki/, originals stay outside it
+
+# Where the original documents live. Each key is an alias that source cards
+# refer to. Add one entry per location; the wiki never copies or edits them.
 providers:
   local:
     kind: filesystem
-    root: ./raw
+    root: ./raw  # Markdown or text originals kept next to the wiki
+  # drive:
+  #   kind: google-drive
+  #   root: "YOUR_FOLDER_ID"  # read through your agent's Google Drive connector

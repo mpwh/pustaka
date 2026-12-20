@@ -1,7 +1,0 @@
-layout: nested
-name: Harbor local
-providers:
-  local:
-    kind: filesystem
-    root: ./raw
-version: 1

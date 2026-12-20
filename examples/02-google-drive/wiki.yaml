@@ -1,0 +1,10 @@
+# Example knowledge base. Fictional data.
+version: 1
+name: Harbor Reading Room (Google Drive)
+layout: nested  # generated pages live in wiki/
+
+# Where the original documents live.
+providers:
+  drive:
+    kind: google-drive
+    root: "EXAMPLE_FOLDER_ID"  # replace with your Drive folder id

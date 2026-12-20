@@ -34,9 +34,11 @@ def initialize(root, name):
     starter = Path(__file__).resolve().parents[2] / "assets" / "starter"
     copytree(starter, root)
     config = root / "wiki.yaml"
-    data = mapping(config.read_text(encoding="utf-8"))
-    data["name"] = name
-    config.write_text(yaml.safe_dump(data, allow_unicode=True), encoding="utf-8")
+    text = config.read_text(encoding="utf-8")
+    # Replace only the name line so the starter's explanatory comments survive.
+    line = yaml.safe_dump({"name": name}, allow_unicode=True, width=1000)
+    config.write_text(text.replace("name: My wiki\n", line, 1), encoding="utf-8")
+    require(mapping(config.read_text(encoding="utf-8"))["name"] == name, "bad name")
 
 
 def validate_page(page, providers, identities):
@@ -325,7 +327,7 @@ class Wiki:
             changes = {
                 path: content,
                 idx: index,
-                log: before[log] + f"\n- {day} {action} {id}\n",
+                log: before[log].rstrip("\n") + f"\n- {day} {action} {id}\n",
             }
             # A second agent may query the wiki before synthesis finishes.
             # Invalidate dependent pages in the same locked edit as their source.

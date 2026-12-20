@@ -18,7 +18,7 @@ BASE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BASE / "skills/llm-wiki/scripts"))
 from wiki_core import Wiki, initialize, load
 
-SERVER = str(BASE / "mcp/server.py")
+SERVER = str(BASE / "server/mcp_server.py")
 CARD = dict(
     id="src-hours",
     title="Hours",
@@ -160,8 +160,8 @@ class Integration(unittest.IsolatedAsyncioTestCase):
         import time
         from unittest.mock import patch
 
-        sys.path.insert(0, str(BASE / "mcp"))
-        from server import Verifier
+        sys.path.insert(0, str(BASE / "server"))
+        from mcp_server import Verifier
 
         config = {
             "WIKI_INTROSPECTION": "https://id.example/check",
@@ -195,8 +195,12 @@ class Integration(unittest.IsolatedAsyncioTestCase):
                 self.assertIsNone(await verifier.verify_token("test"))
 
     def test_examples(self):
-        for name in ("local", "external", "hybrid", "harbor"):
-            load(BASE / "examples" / name)
+        examples = sorted(p for p in (BASE / "examples").iterdir() if p.is_dir())
+        self.assertEqual(len(examples), 3)
+        for example in examples:
+            with self.subTest(example=example.name):
+                load(example)
+        load(BASE / "tests/fixtures/flat/wiki")
 
     def test_concurrent_edits(self):
         from concurrent.futures import ThreadPoolExecutor

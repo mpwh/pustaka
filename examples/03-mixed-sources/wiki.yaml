@@ -1,0 +1,13 @@
+# Example knowledge base. Fictional data.
+version: 1
+name: Harbor Reading Room (mixed sources)
+layout: nested  # generated pages live in wiki/
+
+# Where the original documents live.
+providers:
+  local:
+    kind: filesystem
+    root: ./raw  # Markdown files in this folder
+  drive:
+    kind: google-drive
+    root: "EXAMPLE_FOLDER_ID"  # replace with your Drive folder id
