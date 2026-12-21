@@ -4,7 +4,7 @@ status: current
 type: decision
 sources:
 - src-staff-meeting-2026-11-12
-updated: '2026-12-20'
+updated: '2026-12-21'
 ---
 
 # Saturday opening moves to 11:00

@@ -30,6 +30,10 @@ The service runs no AI model. Your assistant does the reading and writing, and P
 
 > The Q1 plan changed in Drive. Update elevance-kb and tell me what changed.
 
+> Check elevance-kb's sources against the Drive folder: what is new, changed or missing?
+
+> Archive the 2025 pricing sheet in elevance-kb: it was replaced by the 2026 one.
+
 The same repo works with [self-managed Pustaka](../README.md#quick-start). Clone it and open it in Claude Code or Codex at any time.
 
 ## Tools
@@ -40,6 +44,7 @@ The same repo works with [self-managed Pustaka](../README.md#quick-start). Clone
 | `pustaka_create` | create a private knowledge base repo, optionally linked to a Drive folder |
 | `wiki_index`, `wiki_search`, `wiki_read` | read a knowledge base (`kb: "owner/repo"`) |
 | `wiki_ingest`, `wiki_update` | save source cards and pages. Each write is one commit, made as you |
+| `wiki_sources`, `wiki_archive` | list all sources, retire one to the archive with a reason |
 
 ## Who can see what
 

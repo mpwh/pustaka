@@ -20,6 +20,8 @@ The server holds no AI model. The connected agent reads originals with its own c
 | `wiki_read` | reader | one page as Markdown, with its `etag` |
 | `wiki_ingest` | editor | save a source card after reading an original |
 | `wiki_update` | editor | save a topic, entity or decision page |
+| `wiki_sources` | reader | every source card with provider, link, last checked and the pages using it |
+| `wiki_archive` | editor | retire a source or page into the archive, with a reason |
 
 Fields match the [CLI](cli.md). The server sends usage instructions to the client when it connects, so a remote agent knows the retrieve, ingest and update workflow without installing the skill.
 

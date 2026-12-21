@@ -56,6 +56,21 @@ Kalau ada dokumen yang berubah atau baru ditambahkan di Drive:
 
 > Dokumen "Rencana Q1" di Drive sudah diperbarui. Update knowledge base dan tunjukkan apa yang berubah.
 
+## Mengelola sumber
+
+Lama-lama dokumennya makin banyak. Ada yang berubah, ada yang dihapus, ada yang sudah tidak relevan. Lo yang memutuskan, agent yang mengerjakan:
+
+> Cek sumber elevance-kb dengan folder Drive: apa yang baru, berubah, atau hilang?
+
+Agent melaporkan tiga daftar, lalu menunggu keputusan lo.
+
+> Arsipkan "Pricing 2025", sudah diganti yang 2026.
+
+Sumber itu pindah ke `wiki/archive/` beserta tanggal dan alasannya. Halaman yang hanya bergantung padanya ikut diarsipkan. Halaman yang punya sumber lain ditandai `stale` lalu ditulis ulang. **Tidak ada yang dihapus.** Kalau suatu saat lo tanya *"dulu harga kita berapa?"*, agent masih bisa mencarinya di arsip.
+
+- Daftar semua sumber ada di `wiki/sources/index.md`. Tabel ini dibuat otomatis dan bisa dibuka di GitHub.
+- Aturan tetap, misalnya *"hanya folder Finance"* atau *"abaikan file DRAFT"*, ditulis di bagian **Scope** di `AGENTS.md`.
+
 ## Berbagi dengan tim
 
 Push folder `~/elevance-kb` ke repo GitHub **private**. Anggota tim cukup:

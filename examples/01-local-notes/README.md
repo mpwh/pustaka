@@ -20,6 +20,14 @@ Expected: opens 11:00 from 9 January 2027, reserve two days ahead, east entrance
 
 Expected: answered from the decision record (one volunteer before 11:00; rejected alternative).
 
+## Try retiring a source
+
+1. Ask: *"The staff meeting notes are outdated. Archive them."*
+2. The notes card and the decision that relied only on it move to `wiki/archive/`, with a reason. `planning-a-visit` is marked `stale`, and the agent rewrites it without them.
+3. Ask: *"What did the staff decide about Saturdays before?"* The agent finds the answer in the archive and says so.
+
+Or run it yourself: `pustaka archive -C /tmp/harbor src-staff-meeting-2026-11-12 --reason "Outdated"`.
+
 ## Try an update
 
 1. In your copy, edit `raw/group-visits.md`: change "six or more" to "eight or more".

@@ -5,7 +5,7 @@ type: topic
 sources:
 - src-project-brief
 - src-accessibility
-updated: '2026-12-20'
+updated: '2026-12-21'
 ---
 
 # Planning a visit

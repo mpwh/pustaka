@@ -18,15 +18,16 @@ Your documents stay where they are: a folder of notes, Google Drive, another rep
                                  log.md         what changed, when
 ```
 
-## Three jobs
+## Four jobs
 
 | Job | When | What the agent does |
 | --- | --- | --- |
 | **Retrieve** | answering a question | Read `index.md`, then the one or two relevant pages. Open the original only for exact wording, high-stakes facts, or stale pages. |
 | **Ingest** | a new document arrives | Read the original, write its source card, create or extend the knowledge pages it affects. |
 | **Update** | a document changed | Refresh its source card. Pages that cite it are marked `stale` automatically until the agent rewrites them. |
+| **Manage sources** | documents pile up, move or stop mattering | Audit: compare the source list with the originals and report new, changed and missing. Retire what the user no longer wants into the archive. |
 
-The skill describes each job step by step: [retrieve](../skills/pustaka/references/retrieve.md), [ingest](../skills/pustaka/references/ingest.md), [update](../skills/pustaka/references/update.md).
+The skill describes each job step by step: [retrieve](../skills/pustaka/references/retrieve.md), [ingest](../skills/pustaka/references/ingest.md), [update](../skills/pustaka/references/update.md), [manage sources](../skills/pustaka/references/sources.md).
 
 ## Anatomy of a knowledge base
 
@@ -37,10 +38,11 @@ my-wiki/
 └── wiki/
     ├── index.md
     ├── log.md
-    ├── sources/   # source cards
+    ├── sources/   # source cards + index.md, a generated table of every source
     ├── topics/    # explanations that combine sources
     ├── entities/  # people, teams, products, places
-    └── decisions/ # what was decided, by whom, when, why
+    ├── decisions/ # what was decided, by whom, when, why
+    └── archive/   # retired sources and the pages that relied only on them
 ```
 
 Folders are created as needed. A small wiki may have only `sources/` and `topics/`.
@@ -99,6 +101,21 @@ status: current            # current | stale | disputed
 ```
 
 The complete rules are in [the format reference](../skills/pustaka/references/format.md).
+
+## The life of a source
+
+```text
+ new document ──ingest──► current ──document changes──► re-ingest ──► current
+                              │                         (dependent pages: stale → rewritten)
+                              └──no longer wanted──► archive (with a reason)
+                                                     pages relying only on it → archive too
+                                                     pages with other sources → stale → rewritten
+```
+
+- **One list of everything.** `wiki/sources/index.md` is a generated table showing where each original lives, when it was last checked, and how many pages use it. `pustaka sources` (MCP: `wiki_sources`) returns the same list for agents.
+- **Audit on request.** Ask *"check the sources"*. The agent compares the list with the Drive folder or `raw/` and reports what is new, changed and missing. You decide what happens.
+- **Archive, never delete.** Retired material moves to `wiki/archive/` with a date and a reason, and is listed in `archive/index.md`. It is hidden from the index and search, but still answers *"what did we decide before?"* when asked (`--archived`).
+- **Scope rules** in the knowledge base's `AGENTS.md`, such as *"only the Finance folder"* or *"ignore DRAFT files"*, tell every agent what belongs.
 
 ## What keeps it honest
 

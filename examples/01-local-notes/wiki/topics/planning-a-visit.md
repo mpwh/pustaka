@@ -7,7 +7,7 @@ sources:
 - src-group-visits
 - src-accessibility
 - src-staff-meeting-2026-11-12
-updated: '2026-12-20'
+updated: '2026-12-21'
 ---
 
 # Planning a visit

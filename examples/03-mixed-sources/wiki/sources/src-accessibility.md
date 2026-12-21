@@ -6,7 +6,7 @@ provider: local
 source_id: accessibility.md
 locator: accessibility.md
 revision: sha256:27ea8989863bd2ceded2345ee45280f6a18100d860e84c64c4d330d1880e70ce
-checked: '2026-12-20'
+checked: '2026-12-21'
 ---
 
 # Accessibility notice

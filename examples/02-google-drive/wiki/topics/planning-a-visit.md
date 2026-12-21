@@ -4,7 +4,7 @@ status: current
 type: topic
 sources:
 - src-project-brief
-updated: '2026-12-20'
+updated: '2026-12-21'
 ---
 
 # Planning a visit

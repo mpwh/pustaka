@@ -34,6 +34,14 @@ Original documents stay where `wiki.yaml` says (local `raw/`, Google Drive, …)
 - Start from `wiki/index.md`. Open an original only for exact wording or fresh facts.
 - Never edit original documents. Write the wiki only with `pustaka ingest` and `pustaka update`.
 - Run `pustaka check` before committing.
+- Never archive a source without the user's agreement.
+
+## Scope
+
+Rules for which documents belong here. Agents follow them during ingest and source audits.
+
+- (example) Only the "Strategy" and "Finance" folders in Drive.
+- (example) Ignore files whose names start with DRAFT.
 """
 
 COMMANDS = {
@@ -44,6 +52,8 @@ COMMANDS = {
     "ingest": "save a source card; reads a JSON object from stdin",
     "update": "save a topic, entity or decision page; reads JSON from stdin",
     "affected": "list pages that cite the given source card",
+    "sources": "list every source card: where it lives, last checked, used by (JSON)",
+    "archive": "retire a source or page into archive/, with pages that relied only on it",
     "check": "validate links, ids, metadata and sources",
     "serve": "run the MCP server for this knowledge base",
     "update-skill": "refresh the skill copies in this knowledge base",
@@ -125,6 +135,13 @@ def main(argv=None):
             command.add_argument("value", metavar="id", help="page id")
         if action == "search":
             command.add_argument("value", metavar="query", help="words to find")
+        if action in ("search", "sources"):
+            command.add_argument(
+                "--archived", action="store_true", help="include archived pages"
+            )
+        if action == "archive":
+            command.add_argument("value", metavar="id", help="source card or page id")
+            command.add_argument("--reason", required=True, help="why it is retired")
         if action == "serve":
             command.add_argument(
                 "--editor",
@@ -151,12 +168,26 @@ def main(argv=None):
             load(args.root)
             install_skill(args.root)
             print(f"Updated the skill in {args.root} to pustaka {__version__}")
-        elif args.action in ("index", "read", "search", "ingest", "update"):
+        elif args.action in (
+            "index",
+            "read",
+            "search",
+            "sources",
+            "ingest",
+            "update",
+            "archive",
+        ):
             wiki = Wiki(args.root)
             if args.action in ("ingest", "update"):
                 result = wiki.write(args.action, **json.load(sys.stdin))
+            elif args.action == "archive":
+                result = wiki.archive(args.value, args.reason)
             else:
-                result = wiki.query(args.action, getattr(args, "value", ""))
+                result = wiki.query(
+                    args.action,
+                    getattr(args, "value", ""),
+                    include_archived=getattr(args, "archived", False),
+                )
             print(json.dumps(result, ensure_ascii=False, indent=2))
         else:
             dependencies = load(args.root)[3]

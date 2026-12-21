@@ -6,7 +6,7 @@ provider: local
 source_id: 2026-11-12-staff-meeting.md
 locator: 2026-11-12-staff-meeting.md
 revision: sha256:789f69bbe05867bf2df4bc0204023722075f0c4598a51ea070f34492521ef923
-checked: '2026-12-20'
+checked: '2026-12-21'
 ---
 
 # Staff meeting, 12 November 2026

@@ -12,9 +12,4 @@ Start here. Each line says what the page answers.
 
 ## Sources
 
-One card per original document in `raw/`.
-
-- [Opening hours notice](sources/src-opening-hours.md) — weekly hours.
-- [Group visits notice](sources/src-group-visits.md) — booking rule for six or more.
-- [Accessibility notice](sources/src-accessibility.md) — step-free entrance, hearing loop.
-- [Staff meeting, 12 November 2026](sources/src-staff-meeting-2026-11-12.md) — Saturday hours decision.
+- [All sources](sources/index.md) — every original document, where it lives, when it was last checked

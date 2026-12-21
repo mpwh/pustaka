@@ -80,9 +80,13 @@ class Integration(unittest.IsolatedAsyncioTestCase):
                 ClientSession(*streams) as client,
             ):
                 await client.initialize()
-                self.assertEqual(len((await client.list_tools()).tools), 5)
+                self.assertEqual(len((await client.list_tools()).tools), 7)
                 result = await client.call_tool("wiki_ingest", CARD)
                 self.assertEqual(result.isError, not editor, result.content)
+                archive = {"id": "src-hours", "reason": "test"}
+                if not editor:
+                    result = await client.call_tool("wiki_archive", archive)
+                    self.assertTrue(result.isError)
                 if editor:
                     result = await client.call_tool("wiki_update", PAGE)
                     self.assertFalse(result.isError, result.content)
@@ -91,6 +95,11 @@ class Integration(unittest.IsolatedAsyncioTestCase):
                         (
                             await client.call_tool("wiki_read", {"id": "visit"})
                         ).structuredContent["markdown"],
+                    )
+                    sources = await client.call_tool("wiki_sources", {})
+                    self.assertEqual(
+                        sources.structuredContent["sources"][0]["used_by"],
+                        ["topics/visit.md"],
                     )
         self.assertIn("visit", self.wiki.query("index")["index"])
 

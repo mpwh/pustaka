@@ -8,5 +8,4 @@ Originals come from two places: Markdown files in `raw/` and a Google Doc in Dri
 
 ## Sources
 
-- [Accessibility notice](sources/src-accessibility.md) — local file `raw/accessibility.md`.
-- [Harbor Reading Room project brief](sources/src-project-brief.md) — Google Doc.
+- [All sources](sources/index.md) — every original document, where it lives, when it was last checked

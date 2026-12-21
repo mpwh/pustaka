@@ -23,7 +23,8 @@ Every example has the same shape:
     ├── log.md         # what changed, when
     ├── sources/       # one "source card" per original: summary + link back
     ├── topics/        # synthesized answers that combine several sources
-    └── decisions/     # who decided what, when, and why
+    ├── decisions/     # who decided what, when, and why
+    └── sources/index.md  # generated table of every source
 ```
 
 Open `wiki/index.md` first, the same way an agent does.

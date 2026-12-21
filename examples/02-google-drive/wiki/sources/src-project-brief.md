@@ -6,7 +6,7 @@ provider: drive
 source_id: EXAMPLE_DOCUMENT_ID
 locator: https://docs.google.com/document/d/EXAMPLE_DOCUMENT_ID/edit
 revision: null
-checked: '2026-12-20'
+checked: '2026-12-21'
 ---
 
 # Harbor Reading Room project brief

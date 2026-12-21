@@ -8,4 +8,4 @@ The originals live in Google Drive. This wiki keeps summaries and links back to 
 
 ## Sources
 
-- [Harbor Reading Room project brief](sources/src-project-brief.md) — Google Doc with visitor policy and open questions.
+- [All sources](sources/index.md) — every original document, where it lives, when it was last checked

@@ -30,11 +30,12 @@ Point it at your notes, a Google Drive folder, or both. An agent reads each docu
                                       index.md    ◄── every agent starts here
 ```
 
-An agent does three jobs:
+An agent does four jobs:
 
 1. **Retrieve.** Read `index.md`, then only the relevant pages. Open the original only for exact wording or fresh data.
 2. **Ingest.** Read a new document, write its source card, then create or extend the pages it informs.
 3. **Update.** When a document changes, refresh its card. Dependent pages are marked `stale` until the agent rewrites them.
+4. **Manage sources.** Audit the source list against the originals, then retire what is no longer relevant to an archive, with a reason. Nothing is deleted. [How sources are managed →](docs/how-it-works.md#the-life-of-a-source)
 
 The agent you already use does the reading and writing. This project supplies the conventions and the tooling that keeps them honest: validation, links, staleness tracking, and conflict-safe writes. No database, embeddings, or extra API key. [More detail →](docs/how-it-works.md)
 
