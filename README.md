@@ -6,7 +6,7 @@
 
 Point it at your notes, a Google Drive folder, or both. An agent reads each document once and writes a short summary with a link back to the original. It then combines those summaries into pages that answer real questions. From then on, Codex, Claude Code, ChatGPT, Claude, or any MCP client reads the small wiki first and opens an original only when it needs to.
 
-[Install](INSTALL.md) · [How it works](docs/how-it-works.md) · [Examples](examples) · [CLI](docs/cli.md) · [MCP server](docs/mcp-server.md) · [Google Drive walkthrough](docs/google-drive.md)
+[Install](INSTALL.md) · [Pustaka Cloud](docs/cloud.md) · [How it works](docs/how-it-works.md) · [Examples](examples) · [CLI](docs/cli.md) · [MCP server](docs/mcp-server.md) · [Google Drive walkthrough](docs/google-drive.md)
 
 ---
 
@@ -82,12 +82,12 @@ Push it to a private Git repo, and teammates who clone it get the same knowledge
 
 ## Two ways to run Pustaka
 
-| | **Self-managed** (available now) | **Pustaka Cloud** (planned) |
+| | **Self-managed** | **[Pustaka Cloud](docs/cloud.md)** (beta) |
 | --- | --- | --- |
 | For | people with a computer or VM who want full control | people who just want it to work |
-| Runs | on your machine, in your Git repo | as a hosted service |
+| Setup | `uv tool install pustaka` | add `https://pustaka.panduhartanto.com/mcp` as a connector, sign in with GitHub |
 | You use it from | Claude Code, Codex, any local MCP client | Claude, ChatGPT and other web apps, through one MCP connector |
-| Your knowledge lives in | your folder or repo | a GitHub repo you connect, kept in sync for you |
+| Your knowledge lives in | your folder or repo | a private GitHub repo you own; every change is committed as you |
 
 ## Use it as an MCP server
 
@@ -134,7 +134,8 @@ pustaka/
 | understand the concepts and file format | [How it works](docs/how-it-works.md) |
 | see finished knowledge bases | [Examples](examples) |
 | run commands myself | [CLI reference](docs/cli.md) |
-| connect ChatGPT, Claude, or another MCP client | [MCP server](docs/mcp-server.md) |
+| use Pustaka from Claude or ChatGPT without installing anything | [Pustaka Cloud](docs/cloud.md) |
+| connect ChatGPT, Claude, or another MCP client to my own server | [MCP server](docs/mcp-server.md) |
 | build a wiki from Google Drive | [Google Drive walkthrough](docs/google-drive.md) |
 | see exactly what the agent is told | [SKILL.md](skills/pustaka/SKILL.md) and [references](skills/pustaka/references) |
 
@@ -146,7 +147,7 @@ Early, but working end to end:
 - ✅ Local Markdown originals, Google Drive originals (tested live through a Drive connector), and both in one wiki
 - ✅ MCP server over stdio and HTTP, with reader/editor permissions and OAuth token checks
 - ✅ Staleness tracking and conflict-safe concurrent writes
-- ⏳ Pustaka Cloud, the hosted MCP service for Claude and ChatGPT on the web
+- 🧪 Pustaka Cloud (beta): hosted MCP with GitHub sign-in, tested end to end against GitHub; Claude and ChatGPT connector testing in progress
 
 Not planned for now: vector search, embeddings, or a web UI.
 

@@ -360,7 +360,9 @@ def build(url, client_id, client_secret, data, allowed, port):
             revocation_options=RevocationOptions(enabled=True),
         ),
         transport_security=TransportSecuritySettings(
-            enable_dns_rebinding_protection=True,
+            # Rebinding protection guards localhost servers; a public HTTPS server is
+            # protected by OAuth, and web clients send their own Origin.
+            enable_dns_rebinding_protection=not url.startswith("https://"),
             allowed_hosts=[host, f"127.0.0.1:{port}"],
             allowed_origins=[url],
         ),
