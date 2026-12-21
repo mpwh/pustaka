@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pustaka — a knowledge base your AI builds and reads first</title>
+<meta name="description" content="Pustaka turns documents scattered across Google Drive and folders into a small, linked wiki. Your AI assistant reads it first, cites its sources, and keeps it current. Open source, or hosted for teams.">
+<meta property="og:title" content="Pustaka — a knowledge base your AI builds and reads first">
+<meta property="og:description" content="Your documents stay where they are. Your assistant keeps a linked, cited wiki of what they say. Self-host it for free, or connect Pustaka Cloud to Claude and ChatGPT.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23171717'/%3E%3Crect x='8' y='8' width='4' height='16' rx='1' fill='%23f5b82e'/%3E%3Crect x='14' y='8' width='4' height='16' rx='1' fill='%23fff'/%3E%3Crect x='20.5' y='8.6' width='4' height='16' rx='1' transform='rotate(12 22.5 16.6)' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fafafa; --card:#fff; --fg:#0a0a0a; --muted:#5c5c5c; --faint:#8a8a8a;
+  --line:#e8e8e8; --soft:#f3f3f3; --primary:#171717; --on-primary:#fafafa;
+  --accent:#e0a11b; --accent-soft:#fdf3dc; --ok:#2f7d4f; --warn:#b26a00; --gone:#9a9a9a;
+  --shadow:0 1px 2px rgb(0 0 0/.04),0 8px 28px -8px rgb(0 0 0/.12);
+  --r:10px; --mono:ui-monospace,"SF Mono",Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#121212; --card:#1a1a1a; --fg:#f5f5f5; --muted:#b0b0b0; --faint:#7d7d7d;
+  --line:#2b2b2b; --soft:#222; --primary:#ededed; --on-primary:#141414;
+  --accent:#f5b82e; --accent-soft:#3a2e12; --ok:#6cc08f; --warn:#e9a640; --gone:#6f6f6f;
+  --shadow:0 1px 2px rgb(0 0 0/.3),0 12px 32px -8px rgb(0 0 0/.6);
+}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font:16px/1.6 "Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+code,pre,.mono{font-family:var(--mono);font-size:.875em}
+.wrap{max-width:68rem;margin:0 auto;padding:0 1.25rem}
+.narrow{max-width:40rem;margin:0 auto;text-align:center}
+section{padding:6rem 0}
+h1,h2,h3{font-weight:500;letter-spacing:-.03em;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(2.25rem,5vw,3.5rem)}
+h2{font-size:clamp(1.75rem,3.4vw,2.5rem)}
+h3{font-size:1.125rem;letter-spacing:-.01em;line-height:1.3;font-weight:600}
+p.lead{color:var(--muted);font-size:1.125rem;text-wrap:balance;margin-top:1.1rem}
+.eyebrow{display:inline-flex;align-items:center;gap:.5rem;font-size:.8125rem;color:var(--muted);border:1px solid var(--line);background:var(--card);border-radius:99px;padding:.3rem .8rem;margin-bottom:1.4rem}
+.eyebrow b{font-weight:500;color:var(--fg)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.kicker{font-size:.8125rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:.9rem}
+
+/* nav */
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav{display:flex;align-items:center;gap:1.5rem;height:3.75rem}
+.logo{display:flex;align-items:center;gap:.55rem;font-weight:600;letter-spacing:-.02em;font-size:1.0625rem}
+.logo svg{width:24px;height:24px}
+nav .links{display:flex;gap:1.4rem;font-size:.9rem;color:var(--muted);margin-left:auto}
+nav .links a:hover{color:var(--fg)}
+@media (max-width:760px){nav .links{display:none}nav .btn{margin-left:auto}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;font:inherit;font-size:.9375rem;font-weight:500;border-radius:8px;padding:.65rem 1.1rem;border:1px solid transparent;cursor:pointer;transition:background .15s,border-color .15s,transform .1s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--primary);color:var(--on-primary)}
+.btn.primary:hover{opacity:.88}
+.btn.ghost{background:var(--card);border-color:var(--line);color:var(--fg)}
+.btn.ghost:hover{border-color:var(--faint)}
+.btn.sm{font-size:.875rem;padding:.45rem .85rem}
+.ctas{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;margin-top:2rem}
+
+/* copy pill */
+.copy{display:inline-flex;align-items:center;gap:.6rem;margin-top:1.1rem;font-size:.85rem;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.35rem .4rem .35rem .8rem;cursor:pointer;max-width:100%}
+.copy code{color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.copy span.tag{font-size:.75rem;background:var(--soft);border-radius:5px;padding:.15rem .5rem;color:var(--muted)}
+.copy.done span.tag{background:var(--accent-soft);color:var(--fg)}
+
+/* hero */
+.hero{padding:5.5rem 0 4rem;text-align:center}
+.hero .narrow{max-width:46rem}
+.window{margin:4rem auto 0;max-width:60rem;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);text-align:left;overflow:hidden}
+.bar{display:flex;align-items:center;gap:.45rem;padding:.7rem 1rem;border-bottom:1px solid var(--line);font-size:.8rem;color:var(--faint)}
+.bar i{width:10px;height:10px;border-radius:50%;background:var(--line);display:block}
+.bar span{margin-left:.6rem}
+.panes{display:grid;grid-template-columns:1.35fr 1fr}
+@media (max-width:760px){.panes{grid-template-columns:1fr}.tree{border-left:0!important;border-top:1px solid var(--line)}}
+.chat{padding:1.5rem;display:flex;flex-direction:column;gap:1rem;font-size:.9375rem}
+.msg.user{align-self:flex-end;background:var(--soft);border-radius:12px 12px 4px 12px;padding:.6rem .9rem;max-width:85%}
+.tool{font-family:var(--mono);font-size:.78rem;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:.5rem .75rem;display:flex;flex-direction:column;gap:.2rem}
+.tool b{color:var(--fg);font-weight:500}
+.tool .ok{color:var(--ok)}
+.msg.ai p+p{margin-top:.55rem}
+.cite{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;font-family:var(--mono);background:var(--accent-soft);border-radius:5px;padding:.05rem .4rem;white-space:nowrap}
+.tree{border-left:1px solid var(--line);padding:1.25rem 1.25rem 1.5rem;font-family:var(--mono);font-size:.8rem;line-height:1.95;background:color-mix(in srgb,var(--soft) 45%,var(--card))}
+.tree .h{font-family:inherit;color:var(--faint);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:.4rem}
+.tree div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tree .in{padding-left:1.1rem}.tree .in2{padding-left:2.2rem}
+.tree .f{color:var(--accent)}
+.tree .hl{background:var(--accent-soft);border-radius:4px}
+.tree .note{color:var(--faint)}
+
+/* problem */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:3rem}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin-top:3rem}
+@media (max-width:860px){.grid3,.grid2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.5rem}
+.card p{color:var(--muted);margin-top:.5rem;font-size:.9375rem}
+.card .ic{width:36px;height:36px;border-radius:8px;background:var(--soft);display:grid;place-items:center;margin-bottom:1rem}
+.card .ic svg{width:18px;height:18px;stroke:var(--fg);fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+
+.compare{margin-top:3rem;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--card)}
+@media (max-width:760px){.compare{grid-template-columns:1fr}.compare .col+.col{border-left:0!important;border-top:1px solid var(--line)}}
+.compare .col{padding:1.6rem}
+.compare .col+.col{border-left:1px solid var(--line);background:color-mix(in srgb,var(--accent-soft) 40%,var(--card))}
+.compare h3{display:flex;align-items:center;gap:.5rem;margin-bottom:1rem}
+.compare ol{list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:.65rem}
+.compare li{counter-increment:s;display:grid;grid-template-columns:1.6rem 1fr;font-size:.9375rem;color:var(--muted)}
+.compare li::before{content:counter(s);font-family:var(--mono);font-size:.75rem;color:var(--faint);padding-top:.15rem}
+.compare li b{color:var(--fg);font-weight:500}
+.compare .result{margin-top:1.2rem;padding-top:1rem;border-top:1px dashed var(--line);font-size:.9rem}
+
+/* how */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:3rem;counter-reset:st}
+@media (max-width:860px){.steps{grid-template-columns:1fr}}
+.step{counter-increment:st;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.5rem;position:relative}
+.step::before{content:"0" counter(st);font-family:var(--mono);font-size:.8rem;color:var(--accent);display:block;margin-bottom:.8rem}
+.step p{color:var(--muted);font-size:.9375rem;margin-top:.5rem}
+.step .say{margin-top:1rem;font-size:.85rem;background:var(--soft);border-radius:8px;padding:.6rem .8rem;color:var(--fg);font-style:italic}
+
+.flow{margin-top:1rem;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.75rem;display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:center;gap:.75rem}
+@media (max-width:860px){.flow{grid-template-columns:1fr}.flow .arr{transform:rotate(90deg);justify-self:center}}
+.node{border:1px solid var(--line);border-radius:8px;padding:.85rem 1rem;font-size:.875rem;background:var(--bg)}
+.node b{display:block;font-weight:600;font-size:.9rem;margin-bottom:.15rem}
+.node span{color:var(--muted);font-size:.8125rem}
+.node.k{border-color:var(--accent);background:var(--accent-soft)}
+.arr{color:var(--faint);font-size:1.1rem}
+
+/* features */
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:3rem;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--card)}
+@media (max-width:860px){.feat{grid-template-columns:1fr}}
+.feat>div{padding:1.6rem;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.feat>div:nth-child(3n){border-right:0}
+.feat>div:nth-last-child(-n+3){border-bottom:0}
+@media (max-width:860px){.feat>div{border-right:0!important;border-bottom:1px solid var(--line)!important}.feat>div:last-child{border-bottom:0!important}}
+.feat p{color:var(--muted);font-size:.9375rem;margin-top:.45rem}
+
+/* plans */
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:3rem}
+@media (max-width:860px){.plans{grid-template-columns:1fr}}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:2rem;display:flex;flex-direction:column}
+.plan.pro{border-color:var(--fg);box-shadow:var(--shadow)}
+.plan .tagline{display:flex;justify-content:space-between;align-items:center;font-size:.8125rem;color:var(--muted);margin-bottom:1rem}
+.badge{font-size:.72rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;border-radius:99px;padding:.2rem .6rem;background:var(--soft);color:var(--muted)}
+.badge.b{background:var(--accent-soft);color:var(--fg)}
+.plan h3{font-size:1.5rem;font-weight:500;letter-spacing:-.02em}
+.plan>p{color:var(--muted);margin-top:.5rem}
+.plan ul{list-style:none;margin:1.5rem 0;display:flex;flex-direction:column;gap:.6rem;font-size:.9375rem}
+.plan li{display:grid;grid-template-columns:1.4rem 1fr}
+.plan li::before{content:"";width:.9rem;height:.9rem;margin-top:.3rem;background:var(--accent);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3 3 7-7' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3 3 7-7' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+pre.term{background:#141414;color:#e8e8e8;border-radius:8px;padding:1rem 1.1rem;font-size:.8125rem;line-height:1.75;overflow-x:auto;margin-top:auto}
+pre.term .c{color:#8a8a8a}
+pre.term .p{color:#f5b82e;user-select:none}
+.plan .foot{margin-top:1rem;display:flex;gap:.6rem;flex-wrap:wrap}
+.plan .small{font-size:.8125rem;color:var(--faint);margin-top:.75rem}
+
+/* trust */
+.trust{display:grid;grid-template-columns:1fr 1.2fr;gap:3rem;align-items:start}
+@media (max-width:860px){.trust{grid-template-columns:1fr}}
+.trust h2{text-align:left}
+.trust dl{display:flex;flex-direction:column;gap:1.4rem}
+.trust dt{font-weight:600}
+.trust dd{color:var(--muted);margin-top:.25rem;font-size:.9375rem}
+.perm{margin-top:2rem;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;font-size:.9rem;background:var(--card)}
+.perm div{display:grid;grid-template-columns:1fr 1fr;padding:.7rem 1rem;border-top:1px solid var(--line)}
+.perm div:first-child{border-top:0;background:var(--soft);font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+
+/* action */
+.action{background:var(--primary);color:var(--on-primary);border-radius:18px;padding:4rem 2rem;text-align:center}
+.action p.lead{color:color-mix(in srgb,var(--on-primary) 70%,transparent)}
+.action .btn.primary{background:var(--on-primary);color:var(--primary)}
+.action .btn.ghost{background:transparent;color:var(--on-primary);border-color:color-mix(in srgb,var(--on-primary) 30%,transparent)}
+.prompts{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-top:2rem;max-width:52rem;margin-inline:auto}
+.prompt{font-size:.85rem;border:1px solid color-mix(in srgb,var(--on-primary) 22%,transparent);border-radius:99px;padding:.4rem .9rem;color:color-mix(in srgb,var(--on-primary) 85%,transparent);cursor:pointer;background:transparent;font-family:inherit}
+.prompt:hover{border-color:var(--accent)}
+.prompt.done{border-color:var(--accent);color:var(--on-primary)}
+
+/* faq */
+.faq{max-width:46rem;margin:3rem auto 0}
+details{border-bottom:1px solid var(--line);padding:1.1rem 0}
+summary{cursor:pointer;font-weight:500;list-style:none;display:flex;justify-content:space-between;gap:1rem}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--faint);font-size:1.2rem;line-height:1}
+details[open] summary::after{content:"–"}
+details p{color:var(--muted);margin-top:.6rem;font-size:.9375rem}
+details code{background:var(--soft);padding:.1em .35em;border-radius:4px}
+
+footer{border-top:1px solid var(--line);padding:2.5rem 0;font-size:.875rem;color:var(--muted)}
+footer .wrap{display:flex;gap:1.5rem;flex-wrap:wrap;align-items:center}
+footer .links{display:flex;gap:1.25rem;margin-left:auto;flex-wrap:wrap}
+footer a:hover{color:var(--fg)}
+</style>
+</head>
+<body>
+
+<header><div class="wrap"><nav>
+  <a class="logo" href="/" aria-label="Pustaka home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor"/><rect x="8" y="8" width="4" height="16" rx="1" fill="#f5b82e"/><rect x="14" y="8" width="4" height="16" rx="1" fill="var(--bg)"/><rect x="20.5" y="8.6" width="4" height="16" rx="1" transform="rotate(12 22.5 16.6)" fill="var(--bg)"/></svg>
+    Pustaka
+  </a>
+  <div class="links">
+    <a href="#how">How it works</a>
+    <a href="#plans">Personal &amp; teams</a>
+    <a href="#trust">Privacy</a>
+    <a href="#faq">FAQ</a>
+    <a href="https://github.com/mpwh/pustaka">GitHub</a>
+  </div>
+  <a class="btn primary sm" href="#start">Get started</a>
+</nav></div></header>
+
+<main>
+
+<!-- ATTENTION -->
+<section class="hero"><div class="wrap">
+  <div class="narrow">
+    <div class="eyebrow"><span class="dot"></span><b>Open source</b> · works with Claude, ChatGPT, Claude Code and Codex</div>
+    <h1>A knowledge base your AI builds, keeps current, and reads first.</h1>
+    <p class="lead">Pustaka turns the documents scattered across Google Drive and your folders into a small, linked wiki. Your assistant checks the wiki before it answers, cites where each fact came from, and opens the original only when it needs to.</p>
+    <div class="ctas">
+      <a class="btn primary" href="#plans">Connect to Claude or ChatGPT</a>
+      <a class="btn ghost" href="#personal">Self-host for free</a>
+    </div>
+  </div>
+
+  <div class="window" role="img" aria-label="An assistant answering a question from a Pustaka knowledge base, next to the knowledge base's files">
+    <div class="bar"><i></i><i></i><i></i><span>Claude · Pustaka connector</span></div>
+    <div class="panes">
+      <div class="chat">
+        <div class="msg user">What did we decide about pricing for next year?</div>
+        <div class="tool">
+          <span><b>wiki_index</b> acme-kb → 38 pages</span>
+          <span><b>wiki_read</b> decisions/pricing-2026.md <span class="ok">✓</span></span>
+          <span><b>wiki_read</b> sources/pricing-2026-deck.md <span class="ok">✓</span></span>
+        </div>
+        <div class="msg ai">
+          <p>We moved to annual plans only, with a 15% discount for teams above 20 seats. The monthly plan is kept for existing customers until their renewal.</p>
+          <p><span class="cite">decisions/pricing-2026</span> <span class="cite">Pricing 2026 deck · Drive</span></p>
+        </div>
+      </div>
+      <div class="tree" aria-hidden="true">
+        <div class="h">acme-kb / wiki</div>
+        <div>📄 index.md</div>
+        <div><span class="f">▸</span> sources/ <span class="note">— 24 cards, links to Drive</span></div>
+        <div class="in">pricing-2026-deck.md</div>
+        <div class="in">board-notes-q3.md</div>
+        <div><span class="f">▸</span> topics/</div>
+        <div class="in">onboarding.md</div>
+        <div><span class="f">▸</span> decisions/</div>
+        <div class="in hl">pricing-2026.md</div>
+        <div><span class="f">▸</span> entities/</div>
+        <div><span class="f">▸</span> archive/ <span class="note">— retired, kept for history</span></div>
+        <div class="note" style="margin-top:.6rem">↳ originals stay in Google Drive</div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- INTEREST: the problem -->
+<section style="padding-top:3rem"><div class="wrap">
+  <div class="narrow">
+    <div class="kicker">The problem</div>
+    <h2>Your assistant starts from zero, every time.</h2>
+    <p class="lead">Connecting Google Drive lets an AI search your files. It doesn't help it remember what they mean.</p>
+  </div>
+  <div class="grid3">
+    <div class="card">
+      <div class="ic"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div>
+      <h3>It re-reads the same files</h3>
+      <p>Every question means another search and another pass through long documents. That costs time and tokens on every chat.</p>
+    </div>
+    <div class="card">
+      <div class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M8 11h6"/></svg></div>
+      <h3>It misses what matters</h3>
+      <p>Search returns forty files. The real decision is in the third version of a deck that nobody renamed.</p>
+    </div>
+    <div class="card">
+      <div class="ic"><svg viewBox="0 0 24 24"><path d="M7 7h10M7 12h6M7 17h8"/><path d="M3 3h18v18H3z"/></svg></div>
+      <h3>Answers drift</h3>
+      <p>Two people ask the same question and get two different answers. Neither can tell which document it came from.</p>
+    </div>
+  </div>
+
+  <div class="compare">
+    <div class="col">
+      <h3>Drive alone</h3>
+      <ol>
+        <li><span>Searches Drive for “pricing”</span></li>
+        <li><span>Gets dozens of matching files, old and new</span></li>
+        <li><span>Reads three long documents in full</span></li>
+        <li><span>Guesses which one is current</span></li>
+      </ol>
+      <div class="result" style="color:var(--muted)">Slow, expensive, and the answer depends on which files it happened to open.</div>
+    </div>
+    <div class="col">
+      <h3>Drive + Pustaka</h3>
+      <ol>
+        <li><span>Reads <b>index.md</b>, a one-page map of what you know</span></li>
+        <li><span>Opens the <b>decision page</b> and the source card it cites</span></li>
+        <li><span>Opens the original in Drive <b>only</b> if the detail matters</span></li>
+        <li><span>Answers and <b>cites the pages</b></span></li>
+      </ol>
+      <div class="result"><b>Fewer files read. The same answer every time, with sources.</b></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- INTEREST: how it works -->
+<section id="how" style="background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><div class="wrap">
+  <div class="narrow">
+    <div class="kicker">How it works</div>
+    <h2>Read once. Remember. Keep it current.</h2>
+    <p class="lead">Pustaka is a format, a small tool, and a set of instructions for your assistant. You talk to it in plain language.</p>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <h3>Ingest</h3>
+      <p>Point it at a folder. Your assistant reads each document once and writes a <b>source card</b>: a summary and a link back to the original. Then it updates the topic, people and decision pages the document touches.</p>
+      <div class="say">“Ingest the documents in our Drive folder, 10 at a time.”</div>
+    </div>
+    <div class="step">
+      <h3>Ask</h3>
+      <p>Your assistant reads the index first, opens the two or three pages that matter, and cites them. It goes back to the original document only when a detail calls for it.</p>
+      <div class="say">“What did we decide about pricing? Cite the pages.”</div>
+    </div>
+    <div class="step">
+      <h3>Keep it current</h3>
+      <p>When a document changes, every page built on it is flagged and rewritten. When a document is retired, it moves to the archive with a reason. Nothing is deleted.</p>
+      <div class="say">“Check our sources against Drive: what’s new, changed or missing?”</div>
+    </div>
+  </div>
+  <div class="flow" style="margin-top:1rem">
+    <div class="node"><b>Your documents</b><span>Google Drive, folders, anywhere. They never move.</span></div>
+    <div class="arr">→</div>
+    <div class="node"><b>Source cards</b><span>A summary and a link per document</span></div>
+    <div class="arr">→</div>
+    <div class="node k"><b>Your wiki</b><span>Topics, people, decisions, all linked and cited</span></div>
+    <div class="arr">→</div>
+    <div class="node"><b>Your assistant</b><span>Reads <code>index.md</code> first, every time</span></div>
+  </div>
+</div></section>
+
+<!-- DESIRE: features -->
+<section><div class="wrap">
+  <div class="narrow">
+    <div class="kicker">What you get</div>
+    <h2>Knowledge you own, in files you can read.</h2>
+    <p class="lead">No vector database, no black box. A Pustaka knowledge base is a folder of Markdown files in a Git repo.</p>
+  </div>
+  <div class="feat">
+    <div><h3>Your originals stay put</h3><p>Pustaka stores summaries and links, not copies. Drive stays the source of truth.</p></div>
+    <div><h3>Every fact has a source</h3><p>Each page lists the documents it came from, so any answer can be traced back and checked.</p></div>
+    <div><h3>Plain Markdown in Git</h3><p>Browse it on GitHub, edit it by hand, and see every change as a commit you can undo.</p></div>
+    <div><h3>Never quietly stale</h3><p>Update one document and Pustaka flags every page that relied on it until it is rewritten.</p></div>
+    <div><h3>Archive, don’t delete</h3><p>Retired documents move to the archive with a date and a reason. Ask “what did we decide back then?” and it can still tell you.</p></div>
+    <div><h3>Safe to write to</h3><p>Broken links, missing sources and edits that clash with someone else’s are refused before they are saved.</p></div>
+  </div>
+</div></section>
+
+<!-- DESIRE: personal vs teams -->
+<section id="plans" style="padding-top:2rem"><div class="wrap">
+  <div class="narrow">
+    <div class="kicker">Two ways to run it</div>
+    <h2>Run it yourself, or let us run it for your team.</h2>
+    <p class="lead">Both use the same format. A knowledge base can move from one to the other at any time.</p>
+  </div>
+  <div class="plans">
+    <div class="plan" id="personal">
+      <div class="tagline"><span>For personal use</span><span class="badge">Free · MIT</span></div>
+      <h3>Self-hosted</h3>
+      <p>Everything runs on your laptop or VM, and you control every part of it.</p>
+      <ul>
+        <li><span>Works directly in <b>Claude Code</b> and <b>Codex</b>, with no server</span></li>
+        <li><span>Knowledge lives in a local folder, with GitHub optional</span></li>
+        <li><span>Optional local MCP server for other apps</span></li>
+        <li><span>Inspect and change every line of the code</span></li>
+      </ul>
+      <pre class="term"><span class="c"># install, then create a knowledge base</span>
+<span class="p">$ </span>uv tool install pustaka
+<span class="p">$ </span>pustaka new my-kb --drive &lt;folder-link&gt;
+<span class="c"># or just tell your agent:</span>
+<span class="c"># “Install Pustaka using github.com/mpwh/pustaka/INSTALL.md”</span></pre>
+      <div class="foot">
+        <a class="btn ghost sm" href="https://github.com/mpwh/pustaka#quick-start">Read the quick start</a>
+        <a class="btn ghost sm" href="https://pypi.org/project/pustaka/">PyPI</a>
+      </div>
+    </div>
+
+    <div class="plan pro" id="teams">
+      <div class="tagline"><span>For professionals &amp; teams</span><span class="badge b">Cloud · Beta</span></div>
+      <h3>Pustaka Cloud</h3>
+      <p>Nothing to install. Add one connector, sign in with GitHub, and start asking.</p>
+      <ul>
+        <li><span>Works in <b>Claude</b> and <b>ChatGPT</b>, on the web and on mobile</span></li>
+        <li><span>Each knowledge base is a <b>private GitHub repo you own</b></span></li>
+        <li><span>Share it the way you share a repo. People who can read it can ask, and people who can push can update</span></li>
+        <li><span>Every change is a commit made as the person who asked</span></li>
+      </ul>
+      <div style="margin-top:auto">
+        <div style="font-size:.85rem;color:var(--muted);margin-bottom:.5rem">Connector URL</div>
+        <button class="copy" data-copy="{url}/mcp" style="margin-top:0;width:100%;justify-content:space-between"><code>{url}/mcp</code><span class="tag">Copy</span></button>
+      </div>
+      <div class="foot">
+        <a class="btn primary sm" href="#start">How to connect</a>
+        <a class="btn ghost sm" href="https://github.com/mpwh/pustaka/blob/main/docs/cloud.md">Cloud docs</a>
+      </div>
+      <p class="small">The beta is invite-only. <a href="https://github.com/mpwh/pustaka/issues/new?title=Pustaka%20Cloud%20beta%20access" style="text-decoration:underline">Request access</a> with your GitHub username.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- DESIRE: trust -->
+<section id="trust"><div class="wrap trust">
+  <div>
+    <div class="kicker">Privacy</div>
+    <h2>Your GitHub permissions decide who sees what.</h2>
+    <p class="lead" style="text-wrap:pretty">Pustaka doesn’t invent a second permission system. Your knowledge base is a repo, and the repo’s access is the knowledge base’s access.</p>
+    <div class="perm">
+      <div><span>On GitHub they can…</span><span>In Pustaka they can…</span></div>
+      <div><span>Read the repo</span><span>Ask questions</span></div>
+      <div><span>Push to the repo</span><span>Ingest, update, archive</span></div>
+      <div><span>Nothing</span><span>Nothing</span></div>
+    </div>
+  </div>
+  <dl>
+    <div><dt>No AI model on our side</dt><dd>Your assistant does the reading and writing. Pustaka checks, stores and versions the result.</dd></div>
+    <div><dt>Summaries are sensitive too</dt><dd>A summary can reveal as much as the document behind it. That’s why every Cloud knowledge base is created as a private repo.</dd></div>
+    <div><dt>What the Cloud keeps</dt><dd>Your GitHub sign-in token and a working copy of the repos you use. Tokens it gives to Claude or ChatGPT are stored only as hashes.</dd></div>
+    <div><dt>Leave whenever you want</dt><dd>Your knowledge always lives in your own GitHub repo. Clone it and keep using it with self-hosted Pustaka. Nothing to export.</dd></div>
+  </dl>
+</div></section>
+
+<!-- ACTION -->
+<section id="start" style="padding-top:2rem"><div class="wrap">
+  <div class="action">
+    <div class="kicker">Get started</div>
+    <h2>Start with one folder.</h2>
+    <p class="lead" style="max-width:38rem;margin-inline:auto">In Claude, open <b>Settings → Connectors → Add custom connector</b>. In ChatGPT, open <b>Settings → Apps &amp; Connectors</b> with developer mode on. Paste the URL, sign in with GitHub, and keep the Google Drive connector on.</p>
+    <div class="ctas" style="flex-direction:column;align-items:center">
+      <button class="copy" data-copy="{url}/mcp" style="background:transparent;border-color:color-mix(in srgb,var(--on-primary) 25%,transparent);color:inherit;font-size:.95rem;padding:.55rem .55rem .55rem 1rem"><code style="color:inherit">{url}/mcp</code><span class="tag" style="background:color-mix(in srgb,var(--on-primary) 12%,transparent);color:inherit">Copy</span></button>
+    </div>
+    <p style="margin-top:2.5rem;font-size:.85rem;opacity:.6">Then try one of these. Click to copy.</p>
+    <div class="prompts">
+      <button class="prompt" data-copy="Create a Pustaka knowledge base called my-kb, with originals in this Drive folder: ">Create a knowledge base for my Drive folder</button>
+      <button class="prompt" data-copy="Ingest the documents in that Drive folder into my-kb, 10 at a time.">Ingest the folder, 10 at a time</button>
+      <button class="prompt" data-copy="Using Pustaka my-kb, what did we decide about pricing? Cite the pages.">What did we decide about pricing?</button>
+      <button class="prompt" data-copy="Check my-kb's sources against the Drive folder: what is new, changed or missing?">What’s new, changed or missing?</button>
+      <button class="prompt" data-copy="Archive the 2025 pricing sheet in my-kb: it was replaced by the 2026 one.">Archive an outdated document</button>
+    </div>
+    <div class="ctas" style="margin-top:2.5rem">
+      <a class="btn ghost" href="#personal">Prefer to self-host? It’s free →</a>
+    </div>
+  </div>
+</div></section>
+
+<!-- FAQ -->
+<section id="faq" style="padding-top:2rem"><div class="wrap">
+  <div class="narrow"><h2>Questions</h2></div>
+  <div class="faq">
+    <details><summary>Claude can already read my Google Drive. Why Pustaka?</summary>
+      <p>Keep the Drive connector. It’s how your assistant opens the originals. Pustaka adds a memory on top: a map of what your documents say, which are current, and how they connect. Your assistant reads that first instead of searching and re-reading every time.</p></details>
+    <details><summary>Does Pustaka copy my documents?</summary>
+      <p>No. It stores a summary and a link for each document, plus the pages your assistant writes from them. The originals stay where they are. Summaries can still be sensitive, so keep the repo private.</p></details>
+    <details><summary>Which AI does it use?</summary>
+      <p>Yours. Pustaka runs no model. Claude, ChatGPT, Claude Code or Codex do the reading and writing, and Pustaka validates, stores and versions what they write.</p></details>
+    <details><summary>What happens when a document changes or becomes outdated?</summary>
+      <p>Ask your assistant to update it. Every page built on that document is flagged and rewritten. If a document is no longer relevant, archive it with a reason. It leaves the everyday index but stays searchable for history.</p></details>
+    <details><summary>Can I start on Cloud and move to self-hosted later, or the other way round?</summary>
+      <p>Yes. It’s the same repo in the same format. Clone a Cloud knowledge base and open it in Claude Code or Codex, or push a self-hosted one to GitHub and add the <code>pustaka</code> topic.</p></details>
+    <details><summary>Does it only work with Google Drive?</summary>
+      <p>No. Sources can be local files, Google Drive, or anything your assistant can open. Each source card records where its original lives.</p></details>
+    <details><summary>Can I host the Cloud version myself?</summary>
+      <p>Yes. The hosted service is part of the open-source package. You need a server, a domain and a GitHub OAuth App. See <a href="https://github.com/mpwh/pustaka/blob/main/docs/cloud.md#host-your-own" style="text-decoration:underline">Host your own</a>.</p></details>
+    <details><summary>Why “Pustaka”?</summary>
+      <p>It’s Indonesian for <i>library</i>. The idea comes from Andrej Karpathy’s “LLM Wiki” pattern: let the model maintain the wiki, and let people read it.</p></details>
+  </div>
+</div></section>
+
+</main>
+
+<footer><div class="wrap">
+  <span class="logo" style="font-size:.95rem">Pustaka</span>
+  <span>Open source · MIT</span>
+  <div class="links">
+    <a href="https://github.com/mpwh/pustaka">GitHub</a>
+    <a href="https://pypi.org/project/pustaka/">PyPI</a>
+    <a href="https://github.com/mpwh/pustaka/blob/main/docs/cloud.md">Cloud docs</a>
+    <a href="https://github.com/mpwh/pustaka/blob/main/docs/how-it-works.md">How it works</a>
+    <a href="https://github.com/mpwh/pustaka/issues">Support</a>
+  </div>
+</div></footer>
+
+<script>
+document.querySelectorAll("[data-copy]").forEach(el => el.addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(el.dataset.copy); } catch (e) { return; }
+  el.classList.add("done");
+  const tag = el.querySelector(".tag"), old = tag && tag.textContent;
+  if (tag) tag.textContent = "Copied";
+  setTimeout(() => { el.classList.remove("done"); if (tag) tag.textContent = old; }, 1600);
+}));
+</script>
+</body>
+</html>

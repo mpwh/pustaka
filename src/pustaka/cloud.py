@@ -632,20 +632,7 @@ def build(url, client_id, client_secret, data, allowed, port):
     return app
 
 
-LANDING = """<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Pustaka Cloud</title>
-<style>body{font:16px/1.6 system-ui,sans-serif;max-width:40rem;margin:3rem auto;padding:0 1rem;color:#222}
-code{background:#f3f3f3;padding:.15em .4em;border-radius:4px}ol li{margin:.4rem 0}</style></head><body>
-<h1>Pustaka Cloud</h1>
-<p>A knowledge base your AI assistant builds and reads. Your documents stay in Google Drive;
-the knowledge lives in a private GitHub repo you own.</p>
-<ol>
-<li>In Claude: <b>Settings &rarr; Connectors &rarr; Add custom connector</b>. In ChatGPT: <b>Settings &rarr; Apps &amp; Connectors</b>.</li>
-<li>Paste <code>{url}/mcp</code> and sign in with GitHub.</li>
-<li>Ask: <i>&ldquo;Create a Pustaka knowledge base called elevance-kb and ingest my Google Drive folder &hellip;&rdquo;</i></li>
-</ol>
-<p><a href="https://github.com/mpwh/pustaka">Open source</a> &middot; MIT</p>
-</body></html>"""
+LANDING = (Path(__file__).parent / "landing.html").read_text(encoding="utf-8")
 
 
 def main():
